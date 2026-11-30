@@ -27,6 +27,7 @@ body{
     display:flex;
     justify-content:space-between;
     align-items:center;
+    gap:24px;
 }
 
 .logo-area img{
@@ -36,6 +37,7 @@ body{
 .header-buttons{
     display:flex;
     gap:20px;
+    flex-wrap:wrap;
 }
 
 .header-buttons a{
@@ -81,31 +83,21 @@ h1{
 }
 
 .filtro-area select{
-    padding:12px 20px;
+    max-width:320px;
     border-radius:15px;
-    border:1px solid #ccc;
     background:white;
     font-size:15px;
 }
 
 .filtro-area button{
-    background:black;
-    color:white;
-    border:none;
-    padding:12px 30px;
     border-radius:25px;
-    cursor:pointer;
 }
 
-section{
-    display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(420px,1fr));
-    gap:25px;
+.empresas-grid{
     margin-bottom:40px;
 }
 
 .empresa-card{
-    background:white;
     border:1px solid #ddd;
     border-radius:25px;
     padding:30px;
@@ -114,7 +106,7 @@ section{
 
 .empresa-card h2,
 .empresa-card h3{
-    font-size:34px;
+    font-size:30px;
     margin-bottom:20px;
 }
 
@@ -122,6 +114,7 @@ section{
     color:#333333;
     margin-bottom:10px;
     line-height:1.5;
+    overflow-wrap:anywhere;
 }
 
 .form-container{
@@ -135,7 +128,7 @@ section{
     color:black;
     text-decoration:none;
     font-weight:500;
-};
+}
 
 .info-box{
     background:white;
@@ -258,9 +251,9 @@ section{
 
 .form-container,
 .admin-container{
-    width: 90%;
-    max-width: 750px;
-    margin: 40px auto;
+    width:90%;
+    max-width:750px;
+    margin:40px auto;
 }
 
 .voltaradm{
@@ -546,14 +539,43 @@ section{
     text-decoration:underline;
 }
 
+.visually-hidden{
+    position:absolute;
+    width:1px;
+    height:1px;
+    padding:0;
+    margin:-1px;
+    overflow:hidden;
+    clip:rect(0,0,0,0);
+    white-space:nowrap;
+    border:0;
+}
 
-.visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
+@media (max-width: 760px){
+    .header-container{
+        flex-direction:column;
+    }
+
+    .header-buttons{
+        justify-content:center;
+    }
+
+    h1{
+        font-size:38px;
+    }
+
+    .filtro-area{
+        align-items:stretch;
+        flex-direction:column;
+    }
+
+    .filtro-area select{
+        max-width:none;
+    }
+
+    .login-card,
+    .login-box{
+        width:90%;
+        margin:40px auto;
+    }
 }

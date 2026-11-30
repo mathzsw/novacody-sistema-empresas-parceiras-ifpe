@@ -1,56 +1,58 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Empresas Parceiras IFPE</title>
   <link rel="icon" type="image/x-icon" href="/img/iconelogin.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.24.2/dist/css/uikit.min.css">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <header class="ifpe-header">
     <div class="container header-container">
       <div class="logo-area"><img src="/img/ifpelogo.png" alt="IFPE"></div>
-      <div class="header-buttons">
+      <nav class="header-buttons" aria-label="Acesso ao sistema">
         <a href="/loginadmin">Área Administrativa</a>
         <a href="/loginempresa">Área da Empresa</a>
         <a href="/cadastroempresa">Solicitar Cadastro</a>
-      </div>
+      </nav>
     </div>
   </header>
-  <main class="container">
+  <main class="container uk-container">
     <h1>Empresas Parceiras IFPE</h1>
     <p>Explore oportunidades de estágio, projeto de extensão e emprego.</p>
-    <form action="/" method="GET">
+    <form action="/" method="GET" class="uk-form-stacked">
       <div class="barra-de-busca">
         <label for="campo-busca" class="visually-hidden">Buscar empresas por nome, CNPJ ou e-mail</label>
-        <input id="campo-busca" type="text" name="busca" autocomplete="search" value="{{busca}}" placeholder="Buscar por nome, CNPJ, e-mail...">
+        <input class="uk-input" id="campo-busca" type="search" name="busca" autocomplete="off" value="{{busca}}" placeholder="Buscar por nome, CNPJ ou e-mail...">
       </div>
       <div class="filtro-area">
         <label for="filtro-tipo" class="visually-hidden">Filtrar por tipo de parceria</label>
-        <select name="tipo" id="filtro-tipo">
+        <select class="uk-select" name="tipo" id="filtro-tipo">
           <option value="">Todas</option>
           <option value="Estágio" {{#if (eq tipo "Estágio")}}selected{{/if}}>Estágio</option>
           <option value="Emprego" {{#if (eq tipo "Emprego")}}selected{{/if}}>Emprego</option>
           <option value="Projeto de Extensão" {{#if (eq tipo "Projeto de Extensão")}}selected{{/if}}>Projeto de Extensão</option>
         </select>
-        <button type="submit">Filtrar</button>
+        <button class="uk-button uk-button-primary" type="submit">Filtrar</button>
       </div>
     </form>
-    <section>
+    <section class="empresas-grid uk-grid-small uk-child-width-1-2@s" uk-grid aria-label="Empresas aprovadas">
       {{#each empresas}}
-        <article class="empresa-card">
+        <article class="empresa-card uk-card uk-card-default uk-card-body">
           <h2>{{nome}}</h2>
-          <p><strong>CNPJ:</strong> {{cnpj}}</p>
-          <p>{{email}}</p>
-          <p>{{telefone}}</p>
-          <p>{{endereco}}</p>
-          <p>{{website}}</p>
-          <p>{{contato}}</p>
-          <p>{{tipo_parceria}}</p>
-          <p><strong>{{quantidade_vagas}} vagas</strong></p>
+          <p><strong>CNPJ:</strong> {{#if cnpj}}{{cnpj}}{{else}}Não informado{{/if}}</p>
+          {{#if email}}<p><strong>E-mail:</strong> <a href="mailto:{{email}}">{{email}}</a></p>{{/if}}
+          {{#if telefone}}<p><strong>Telefone:</strong> {{telefone}}</p>{{/if}}
+          {{#if endereco}}<p><strong>Endereço:</strong> {{endereco}}</p>{{/if}}
+          {{#if website}}<p><a href="{{website}}" target="_blank" rel="noopener noreferrer">Acessar site institucional</a></p>{{/if}}
+          {{#if contato}}<p><strong>Contato:</strong> {{contato}}</p>{{/if}}
+          {{#if tipo_parceria}}<p>{{tipo_parceria}}</p>{{/if}}
+          <p><strong>Vagas:</strong> {{#if quantidade_vagas}}{{quantidade_vagas}}{{else}}Não informadas{{/if}}</p>
         </article>
       {{else}}
         <p class="texto-vazio">Nenhuma empresa aprovada encontrada.</p>
