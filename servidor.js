@@ -9,16 +9,18 @@ async function iniciarServidor() {
   try {
     await sequelize.authenticate();
 
-    if (process.env.NODE_ENV !== 'production') {
+    const sincronizarSQLite = sequelize.getDialect() === 'sqlite' && process.env.NODE_ENV !== 'production';
+
+    if (sincronizarSQLite) {
       await sequelize.sync();
     }
 
     console.log('Banco conectado:', sequelize.getDialect());
 
-    if (process.env.NODE_ENV === 'production') {
-      console.log('Sincronização automática desativada em produção. Utilize migrations.');
+    if (sincronizarSQLite) {
+      console.log('Modelos SQLite sincronizados para desenvolvimento.');
     } else {
-      console.log('Modelos sincronizados para desenvolvimento.');
+      console.log('Sincronização automática desativada. Utilize migrations para alterações no esquema.');
     }
 
     app.listen(PORT, () => {
