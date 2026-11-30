@@ -46,6 +46,7 @@
         <h2>Representante da empresa</h2>
         {{#if representante}}
           <p>Já existe uma conta vinculada. Deixe a senha em branco para manter a atual.</p>
+          <p><strong>Representante vinculado:</strong> {{representante.nome}} ({{representante.email}})</p>
         {{else}}
           <p>Esta empresa ainda não possui representante. Preencha os campos para criar o acesso.</p>
         {{/if}}
