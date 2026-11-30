@@ -106,7 +106,9 @@ async function formularioEdicao(req, res, next) {
       include: [{ model: Usuario, as: 'usuario', attributes: ['id', 'nome', 'email', 'ativo'] }]
     });
     if (!empresa) return res.status(404).render('erros/404');
-    res.render('editarempresa', { empresa });
+    const dados = empresa.get({ plain: true });
+    const representante = dados.usuario || null;
+    res.render('editarempresa', { empresa: dados, representante });
   } catch (erro) { next(erro); }
 }
 
@@ -124,7 +126,8 @@ async function atualizar(req, res, next) {
     if (informouRepresentante) {
       if (!representante.nome || !representante.email || (!atual && representante.senha.length < 8) || (representante.senha && representante.senha.length < 8)) {
         return res.status(400).render('editarempresa', {
-          empresa,
+          empresa: empresa.get({ plain: true }),
+          representante: empresa.usuario ? empresa.usuario.get({ plain: true }) : null,
           erro: 'Informe nome e e-mail do representante. Para novo acesso, a senha deve ter pelo menos 8 caracteres.'
         });
       }
@@ -137,7 +140,8 @@ async function atualizar(req, res, next) {
       });
       if (duplicado) {
         return res.status(400).render('editarempresa', {
-          empresa,
+          empresa: empresa.get({ plain: true }),
+          representante: empresa.usuario ? empresa.usuario.get({ plain: true }) : null,
           erro: 'Este e-mail já está sendo utilizado por outro representante.'
         });
       }
