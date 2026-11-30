@@ -44,17 +44,17 @@
         <textarea id="observacoes" name="observacoes">{{empresa.observacoes}}</textarea>
 
         <h2>Representante da empresa</h2>
-        {{#if empresa.usuario}}
+        {{#if representante}}
           <p>Já existe uma conta vinculada. Deixe a senha em branco para manter a atual.</p>
         {{else}}
           <p>Esta empresa ainda não possui representante. Preencha os campos para criar o acesso.</p>
         {{/if}}
         <label for="representante-nome">Nome do representante</label>
-        <input id="representante-nome" name="representante_nome" value="{{empresa.usuario.nome}}">
+        <input id="representante-nome" name="representante_nome" value="{{representante.nome}}">
         <label for="representante-email">E-mail de acesso</label>
-        <input id="representante-email" type="email" name="representante_email" value="{{empresa.usuario.email}}">
-        <label for="representante-senha">Senha {{#unless empresa.usuario}}(obrigatória para novo acesso){{else}}(opcional para alterar){{/unless}}</label>
-        <input id="representante-senha" type="password" name="representante_senha" minlength="8" {{#unless empresa.usuario}}required{{/unless}}>
+        <input id="representante-email" type="email" name="representante_email" value="{{representante.email}}">
+        <label for="representante-senha">Senha {{#unless representante}}(obrigatória para novo acesso){{else}}(opcional para alterar){{/unless}}</label>
+        <input id="representante-senha" type="password" name="representante_senha" minlength="8" {{#unless representante}}required{{/unless}}>
 
         <div class="botoes-form">
           <a href="/area-admin" class="btn-cancelar">Cancelar</a>
