@@ -13,6 +13,7 @@
     <section class="form-box">
       <h1>Editar Empresa</h1>
       <p>Atualize os dados da empresa parceira do IFPE.</p>
+      <p><strong>Registro em edição:</strong> empresa #{{empresa.id}} — {{empresa.nome}}</p>
       {{#if erro}}<p role="alert">{{erro}}</p>{{/if}}
     </section>
     <section class="form-box">
@@ -48,7 +49,7 @@
           <p>Já existe uma conta vinculada. Deixe a senha em branco para manter a atual.</p>
           <p><strong>Representante vinculado:</strong> {{representante.nome}} ({{representante.email}})</p>
         {{else}}
-          <p>Esta empresa ainda não possui representante. Preencha os campos para criar o acesso.</p>
+          <p><strong>Nenhum representante vinculado à empresa #{{empresa.id}}.</strong> Preencha nome, e-mail e senha para criar o primeiro acesso.</p>
         {{/if}}
         <label for="representante-nome">Nome do representante</label>
         <input id="representante-nome" name="representante_nome" value="{{representante.nome}}">
