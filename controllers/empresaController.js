@@ -111,6 +111,8 @@ async function formularioEdicao(req, res, next) {
       attributes: ['id', 'nome', 'email', 'ativo']
     });
 
+    console.log('[EDIÇÃO EMPRESA] representante encontrado:', representante ? representante.get({ plain: true }) : null);
+
     res.render('editarempresa', {
       empresa: empresa.get({ plain: true }),
       representante: representante ? representante.get({ plain: true }) : null
