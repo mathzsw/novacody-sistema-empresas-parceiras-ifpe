@@ -1,581 +1,227 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:'Poppins',sans-serif;
-}
-
-body{
-    background:#f5f5f5;
-    color:#222;
-}
-
-.container{
-    width:90%;
-    max-width:1200px;
-    margin:0 auto;
-}
-
-.ifpe-header{
-    background:#006b3f;
-    padding:20px 0;
-}
-
-.header-container{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:24px;
-}
-
-.logo-area img{
-    height:90px;
-}
-
-.header-buttons{
-    display:flex;
-    gap:20px;
-    flex-wrap:wrap;
-}
-
-.header-buttons a{
-    text-decoration:none;
-    color:white;
-    border:1px solid white;
-    padding:12px 28px;
-    border-radius:30px;
-    font-size:15px;
-}
-
-h1{
-    margin-top:40px;
-    margin-bottom:10px;
-    font-size:55px;
-    line-height:1.1;
-}
-
-.container > p{
-    font-size:20px;
-    color:#333333;
-    margin-bottom:30px;
-}
-
-.barra-de-busca{
-    margin-bottom:20px;
-}
-
-.barra-de-busca input{
-    width:100%;
-    padding:20px;
-    border:1.5px solid #707070;
-    border-radius:25px;
-    background:white;
-    font-size:17px;
-}
-
-.filtro-area{
-    display:flex;
-    align-items:center;
-    gap:15px;
-    margin-bottom:40px;
-}
-
-.filtro-area select{
-    max-width:320px;
-    border-radius:15px;
-    background:white;
-    font-size:15px;
-}
-
-.filtro-area button{
-    border-radius:25px;
-}
-
-.empresas-grid{
-    margin-bottom:40px;
-}
-
-.empresa-card{
-    border:1px solid #ddd;
-    border-radius:25px;
-    padding:30px;
-    box-shadow:0 2px 8px rgba(0,0,0,0.05);
-}
-
-.empresa-card h2,
-.empresa-card h3{
-    font-size:30px;
-    margin-bottom:20px;
-}
-
-.empresa-card p{
-    color:#333333;
-    margin-bottom:10px;
-    line-height:1.5;
-    overflow-wrap:anywhere;
-}
-
-.form-container{
-    width:90%;
-    max-width:750px;
-    margin:40px auto;
-}
-
-.voltar,
-.voltar:visited{
-    color:black;
-    text-decoration:none;
-    font-weight:500;
-}
-
-.info-box{
-    background:white;
-    border:1px solid #ddd;
-    border-radius:20px;
-    padding:30px;
-    margin-top:20px;
-}
-
-.form-box{
-    background:white;
-    border:1px solid #ddd;
-    border-radius:20px;
-    padding:30px;
-    margin-top:20px;
-}
-
-.form-box h2{
-    margin-bottom:10px;
-}
-
-.form-box p{
-    color:#383838;
-    margin-bottom:20px;
-}
-
-.form-box label{
-    display:block;
-    margin-top:15px;
-    margin-bottom:8px;
-    font-weight:500;
-}
-
-.form-box input,
-.form-box textarea{
-    width:100%;
-    padding:12px 15px;
-    border:1.5px solid #707070;
-    border-radius:20px;
-    margin-bottom:15px;
-    font-size:15px;
-}
-
-.form-box textarea{
-    resize:none;
-    height:120px;
-}
-
-.checkbox-area{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    margin-top:10px;
-    margin-bottom:25px;
-}
-
-.checkbox-area input{
-    width:18px;
-    height:18px;
-    margin:0;
-}
-
-.checkbox-area label{
-    margin:0;
-}
-
-.botoes-form{
-    display:flex;
-    justify-content:flex-end;
-    gap:15px;
-    margin-top:30px;
-}
-
-.btn-cancelar{
-    text-decoration:none;
-    color:black;
-    border:1.5px solid #707070;
-    padding:12px 25px;
-    border-radius:25px;
-}
-
-.btn-salvar{
-    background:black;
-    color:white;
-    border:none;
-    padding:12px 25px;
-    border-radius:25px;
-    cursor:pointer;
-}
-
-.btn-cadastro{
-    background:black;
-    color:white;
-    border:none;
-    padding:12px 25px;
-    border-radius:25px;
-    cursor:pointer;
-}
-
-.login-box{
-    width:420px;
-    margin:100px auto;
-    background:white;
-    padding:40px;
-    border-radius:25px;
-}
-
-.modal-sucesso{
-    position:fixed;
-    top:50%;
-    left:50%;
-    transform:translate(-50%,-50%);
-    background:black;
-    color:white;
-    padding:40px;
-    border-radius:30px;
-    text-align:center;
-    z-index:999;
-}
-
-.form-container,
-.admin-container{
-    width:90%;
-    max-width:750px;
-    margin:40px auto;
-}
-
-.voltaradm{
-    color:black;
-    text-decoration:none;
-    font-weight:500;
-    min-width:110px;
-    height:48px;
-}
-
-.topo-admin{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:35px;
-}
-
-.topo-admin h1{
-    margin:0;
-    font-size:60px;
-}
-
-.admin-subtitulo{
-    color:#383838;
-    font-size:20px;
-    margin-top:10px;
-}
-
-.linha-admin{
-    border:none;
-    border-top:1px solid #ddd;
-    margin:30px 0;
-}
-
-.acoes-admin{
-    display:flex;
-    gap:20px;
-    margin:30px 0;
-}
-
-.btn-cadastrar-admin{
-    display:block;
-    width:100%;
-    background:black;
-    color:white;
-    text-decoration:none;
-    text-align:center;
-    padding:18px;
-    border-radius:40px;
-    font-size:20px;
-    margin-bottom:35px;
-}
-
-.btn-admin-topo{
-    flex:1;
-    background:#000;
-    color:#fff;
-    text-decoration:none;
-    text-align:center;
-    padding:18px;
-    border-radius:40px;
-    font-size:20px;
-    font-weight:500;
-}
-
-.tabs-admin{
-    background:#e8e8e8;
-    border-radius:40px;
-    padding:8px;
-    display:flex;
-    justify-content:center;
-    gap:20px;
-    margin:30px 0;
-}
-
-.tab-admin{
-    flex:1;
-    text-align:center;
-    text-decoration:none;
-    color:#000;
-    padding:14px;
-    border-radius:30px;
-}
-
-.tab-admin.ativa{
-    background:#fff;
-    box-shadow:0 2px 8px rgba(0,0,0,.08);
-}
-
-.contador-admin{
-    color:#383838;
-    font-size:20px;
-    margin-bottom:25px;
-}
-
-.empresa-card-admin{
-    background:white;
-    border:1px solid #ddd;
-    border-radius:30px;
-    padding:30px;
-    margin-bottom:25px;
-}
-
-.empresa-card-admin h3{
-    font-size:28px;
-    margin-bottom:10px;
-}
-
-.empresa-card-admin p{
-    color:#383838;
-    margin-bottom:12px;
-}
-
-.badge-parceria{
-    display:inline-block;
-    background:#f1f1f1;
-    padding:8px 16px;
-    border-radius:20px;
-    margin-bottom:25px;
-}
-
-.botoes-admin{
-    display:flex;
-    gap:15px;
-    margin-top:20px;
-    flex-wrap:wrap;
-}
-
-.botoes-admin form{
-    margin:0;
-}
-
-.btn-branco{
-    background:white;
-    color:black;
-    border:1.5px solid #707070;
-    text-decoration:none;
-    padding:10px 25px;
-    border-radius:25px;
-}
-
-.btn-verde{
-    background:#39b54a;
-    color:white;
-    border:none;
-    padding:10px 25px;
-    border-radius:25px;
-    cursor:pointer;
-}
-
-.btn-vermelho{
-    background:#d32f2f;
-    color:white;
-    border:none;
-    padding:10px 25px;
-    border-radius:25px;
-    cursor:pointer;
-}
-
-.texto-vazio{
-    color:#666;
-    font-size:18px;
-}
-
-.login-box label{
-    display:block;
-    margin-top:15px;
-    margin-bottom:8px;
-    font-weight:500;
-}
-
-.login-box input{
-    width:100%;
-    padding:12px 15px;
-    border:1px solid #ddd;
-    border-radius:20px;
-    margin-bottom:15px;
-    font-size:15px;
-}
-
-.login-box button{
-    width:100%;
-    background:black;
-    color:white;
-    border:none;
-    padding:14px;
-    border-radius:25px;
-    cursor:pointer;
-    margin-top:15px;
-}
-
-.login-page{
-    background:#ececec;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    min-height:100vh;
-}
-
-.login-card{
-    width:560px;
-    background:white;
-    border-radius:30px;
-    padding:35px;
-}
-
-.login-icon{
-    display:flex;
-    justify-content:center;
-    margin:20px 0 30px;
-}
-
-.login-icon img{
-    width:120px;
-    height:120px;
-    object-fit:contain;
-}
-
-.login-card h1{
-    text-align:center;
-    margin:20px 0 35px;
-    font-size:38px;
-}
-
-.login-card label{
-    display:block;
-    margin-top:20px;
-    margin-bottom:10px;
-    font-size:22px;
-}
-
-.login-card input{
-    width:100%;
-    padding:16px;
-    border:none;
-    border-radius:30px;
-    background:#ededed;
-    font-size:18px;
-}
-
-.btn-login{
-    width:100%;
-    margin-top:30px;
-    padding:15px;
-    border:none;
-    border-radius:30px;
-    background:black;
-    color:white;
-    font-size:20px;
-    cursor:pointer;
-}
-
-.login-card hr{
-    margin:35px 0 20px;
-}
-
-.texto-login{
-    text-align:center;
-    color:#666;
-    margin-bottom:20px;
-}
-
-.btn-cadastro-admin{
-    display:block;
-    width:100%;
-    text-align:center;
-    text-decoration:none;
-    color:black;
-    border:2px solid #ddd;
-    padding:15px;
-    border-radius:30px;
-}
-
-.voltar-modal{
-    display:inline-block;
-    margin-top:20px;
-    color:#fff;
-    text-decoration:none;
-    font-weight:500;
-}
-
-.voltar-modal:hover{
-    text-decoration:underline;
-}
-
-.visually-hidden{
-    position:absolute;
-    width:1px;
-    height:1px;
-    padding:0;
-    margin:-1px;
-    overflow:hidden;
-    clip:rect(0,0,0,0);
-    white-space:nowrap;
-    border:0;
-}
-
-@media (max-width: 760px){
-    .header-container{
-        flex-direction:column;
-    }
-
-    .header-buttons{
-        justify-content:center;
-    }
-
-    h1{
-        font-size:38px;
-    }
-
-    .filtro-area{
-        align-items:stretch;
-        flex-direction:column;
-    }
-
-    .filtro-area select{
-        max-width:none;
-    }
-
-    .login-card,
-    .login-box{
-        width:90%;
-        margin:40px auto;
-    }
+@import url('https://cdn.jsdelivr.net/npm/uikit@3.24.2/dist/css/uikit.min.css');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+  font-family: 'Poppins', sans-serif;
+  color: #222;
+  background: #f5f5f5;
+  font-synthesis: none;
+  --ifpe-green: #006b3f;
+  --ifpe-green-dark: #005332;
+  --surface: #fff;
+  --border: #dedede;
+  --muted: #555;
+}
+
+* { box-sizing: border-box; }
+html { min-width: 320px; background: #f5f5f5; }
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #f5f5f5;
+  color: #222;
+  font-family: 'Poppins', sans-serif;
+  line-height: 1.6;
+}
+button, input, select, textarea { font: inherit; }
+a { color: var(--ifpe-green); }
+a:hover { color: var(--ifpe-green-dark); }
+
+.container, .admin-container, .form-container {
+  width: min(90%, 1200px);
+  margin: 40px auto;
+}
+.form-container { max-width: 750px; }
+.admin-container { max-width: 1120px; }
+
+.ifpe-header {
+  background: var(--ifpe-green);
+  padding: 18px 0;
+  box-shadow: 0 3px 12px rgba(0,0,0,.12);
+}
+.header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+.logo-area img { display: block; height: 82px; width: auto; object-fit: contain; }
+.header-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.header-buttons a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 9px 20px;
+  border: 1px solid rgba(255,255,255,.85);
+  border-radius: 30px;
+  color: #fff;
+  text-decoration: none;
+  font-size: .9rem;
+  transition: background .2s ease, color .2s ease;
+}
+.header-buttons a:hover { background: #fff; color: var(--ifpe-green); }
+
+h1, h2, h3, h4 { color: #222; font-weight: 600; line-height: 1.25; }
+h1 { margin: 34px 0 12px; font-size: clamp(2rem, 5vw, 3.25rem); }
+.container > p { margin: 0 0 28px; color: #444; font-size: 1.1rem; }
+
+.barra-de-busca { margin: 0 0 18px; }
+.barra-de-busca .uk-input { min-height: 54px; padding: 12px 20px; border-radius: 16px; font-size: 1rem; }
+.filtro-area { display: flex; align-items: center; gap: 12px; margin-bottom: 34px; }
+.filtro-area .uk-select { max-width: 320px; min-height: 46px; border-radius: 12px; }
+.filtro-area .uk-button { min-height: 44px; padding: 0 24px; border-radius: 24px; }
+.empresas-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 40px; }
+.empresa-card, .empresa-card-admin, .form-box, .info-box {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 3px 12px rgba(0,0,0,.045);
+}
+.empresa-card { padding: 26px; }
+.empresa-card h2, .empresa-card h3 { margin: 0 0 18px; font-size: 1.45rem; }
+.empresa-card p, .empresa-card-admin p { margin: 0 0 10px; color: #444; line-height: 1.6; overflow-wrap: anywhere; }
+.empresa-card a { overflow-wrap: anywhere; }
+.texto-vazio { color: #666; font-size: 1rem; }
+
+.voltar, .voltar:visited, .voltaradm {
+  color: #222;
+  text-decoration: none;
+  font-weight: 500;
+}
+.voltar:hover, .voltaradm:hover { color: var(--ifpe-green); }
+.form-box, .info-box { margin-top: 20px; padding: 28px; }
+.form-box h1 { margin-top: 0; font-size: 2rem; }
+.form-box h2 { margin: 18px 0 10px; font-size: 1.35rem; }
+.form-box p { color: #444; margin: 0 0 18px; }
+.form-box label, .login-card label, .login-box label {
+  display: block;
+  margin: 15px 0 7px;
+  color: #333;
+  font-size: .92rem;
+  font-weight: 500;
+}
+.form-box input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.form-box select, .form-box textarea,
+.login-card input, .login-box input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid #c9c9c9;
+  border-radius: 11px;
+  background: #fff;
+  color: #222;
+}
+.form-box textarea { min-height: 110px; resize: vertical; }
+.uk-input:focus, .uk-select:focus, .uk-textarea:focus,
+.form-box input:focus, .form-box select:focus, .form-box textarea:focus {
+  border-color: var(--ifpe-green);
+  box-shadow: 0 0 0 2px rgba(0,107,63,.1);
+}
+.checkbox-area { display: flex; align-items: center; gap: 10px; margin: 14px 0 22px; }
+.checkbox-area input { width: 18px; height: 18px; margin: 0; }
+.checkbox-area label { margin: 0; }
+.botoes-form, .botoes {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.btn-cancelar, .btn-branco {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 9px 22px;
+  border: 1px solid #aaa;
+  border-radius: 24px;
+  background: #fff;
+  color: #222;
+  text-decoration: none;
+}
+.btn-cancelar:hover, .btn-branco:hover { border-color: var(--ifpe-green); color: var(--ifpe-green); }
+.btn-salvar, .btn-cadastro, .btn-login, .btn-verde, .btn-vermelho, .btn-cadastrar-admin, .btn-admin-topo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 43px;
+  padding: 10px 23px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--ifpe-green);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+.btn-salvar:hover, .btn-cadastro:hover, .btn-login:hover, .btn-verde:hover, .btn-cadastrar-admin:hover, .btn-admin-topo:hover {
+  background: var(--ifpe-green-dark);
+  color: #fff;
+}
+.btn-vermelho { background: #c62828; }
+.btn-vermelho:hover { background: #a61f1f; color: #fff; }
+.btn-cadastrar-admin { display: flex; width: 100%; margin: 20px 0 28px; }
+.btn-admin-topo { flex: 1; min-width: 150px; border-radius: 12px; text-align: center; }
+.modal-sucesso {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: min(90%, 520px); padding: 38px; border-radius: 20px;
+  background: var(--ifpe-green); color: #fff; text-align: center;
+  box-shadow: 0 15px 45px rgba(0,0,0,.2); z-index: 999;
+}
+.modal-sucesso h1 { margin: 0 0 12px; color: #fff; font-size: 2rem; }
+.modal-sucesso p { color: #eff8f2; }
+.voltar-modal { display: inline-block; margin-top: 14px; color: #fff; font-weight: 500; }
+
+.topo-admin { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 26px; }
+.topo-admin h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.8rem); }
+.admin-subtitulo { margin: 8px 0 0; color: #555; font-size: 1rem; }
+.linha-admin { border: 0; border-top: 1px solid #ddd; margin: 24px 0; }
+.acoes-admin { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+.tabs-admin {
+  display: flex; gap: 8px; padding: 7px; margin: 24px 0;
+  border-radius: 14px; background: #e9eeeb;
+}
+.tab-admin { flex: 1; padding: 11px 16px; border-radius: 10px; color: #333; text-align: center; text-decoration: none; }
+.tab-admin.ativa { background: #fff; color: var(--ifpe-green); font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+.contador-admin { margin: 0 0 20px; color: #555; font-size: 1rem; }
+.empresa-card-admin { padding: 24px; margin-bottom: 18px; }
+.empresa-card-admin h2, .empresa-card-admin h3 { margin: 0 0 12px; font-size: 1.3rem; }
+.badge-parceria { display: inline-block; padding: 6px 13px; margin: 5px 0 14px; border-radius: 20px; background: #e8f3ec; color: var(--ifpe-green); font-size: .82rem; font-weight: 500; }
+.botoes-admin { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.botoes-admin form { margin: 0; }
+.botoes-admin button { min-height: 40px; }
+.login-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px 0; background: #edf2ef; }
+.login-card, .login-box {
+  width: min(90%, 520px); margin: 30px auto; padding: 34px;
+  border: 1px solid #e0e0e0; border-radius: 20px; background: #fff;
+  box-shadow: 0 8px 28px rgba(0,0,0,.07);
+}
+.login-icon { display: flex; justify-content: center; margin: 16px 0 24px; }
+.login-icon img { width: 108px; height: 108px; object-fit: contain; }
+.login-card h1 { margin: 10px 0 24px; text-align: center; font-size: 2rem; }
+.login-card label { margin-top: 17px; }
+.login-card .btn-login, .login-box button { width: 100%; margin-top: 22px; }
+.login-card hr { margin: 26px 0 18px; border: 0; border-top: 1px solid #e5e5e5; }
+.texto-login { margin: 18px 0 12px; color: #666; text-align: center; }
+.btn-cadastro-admin { display: flex; width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 24px; background: #fff; color: #222; text-align: center; text-decoration: none; }
+.btn-cadastro-admin:hover { border-color: var(--ifpe-green); color: var(--ifpe-green); }
+.login-box { max-width: 420px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+@media (max-width: 760px) {
+  .container, .admin-container, .form-container { width: min(92%, 100%); margin: 24px auto; }
+  .header-container { flex-direction: column; }
+  .logo-area img { height: 70px; }
+  .header-buttons { justify-content: center; }
+  .header-buttons a { padding: 9px 14px; font-size: .82rem; }
+  .empresas-grid { grid-template-columns: 1fr; }
+  .filtro-area { align-items: stretch; flex-direction: column; }
+  .filtro-area .uk-select { max-width: none; }
+  .topo-admin { align-items: flex-start; flex-direction: column; }
+  .acoes-admin { flex-direction: column; }
+  .tabs-admin { flex-direction: column; }
+  .form-box, .info-box, .empresa-card, .empresa-card-admin { padding: 20px; }
+  .login-card, .login-box { width: min(92%, 520px); padding: 25px; }
 }
