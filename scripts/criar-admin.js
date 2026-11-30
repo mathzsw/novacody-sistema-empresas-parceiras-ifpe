@@ -11,7 +11,6 @@ async function executar() {
     throw new Error('Defina ADMIN_NAME, ADMIN_EMAIL e ADMIN_PASSWORD (mínimo de 8 caracteres) no .env.');
   }
   await sequelize.authenticate();
-  await sequelize.sync();
   const existente = await Admin.findOne({ where: { email: email.toLowerCase() } });
   if (existente) throw new Error('Já existe um administrador com esse e-mail.');
   await Admin.create({
