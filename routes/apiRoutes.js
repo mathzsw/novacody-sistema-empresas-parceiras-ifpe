@@ -19,6 +19,51 @@ router.get('/categorias', async (req, res, next) => {
   catch (erro) { next(erro); }
 });
 
+// Visitantes podem consultar somente avaliações já aprovadas.
+router.get('/empresas/:id/avaliacoes', async (req, res, next) => {
+  try {
+    const empresa = await Empresa.findOne({ where: { id: req.params.id, status_empresa: 'aprovada' } });
+    if (!empresa) return res.status(404).json({ erro: 'Empresa não encontrada.' });
+    const avaliacoes = await Avaliacao.findAll({
+      where: { empresaId: empresa.id, status: 'aprovada' },
+      attributes: ['id', 'autor', 'nota', 'comentario', 'createdAt'],
+      order: [['createdAt', 'DESC']]
+    });
+    res.json({ dados: avaliacoes });
+  } catch (erro) { next(erro); }
+});
+
+// O envio é público, mas a avaliação fica pendente até a moderação do administrador.
+router.post('/avaliacoes', async (req, res, next) => {
+  try {
+    const empresaId = Number(req.body.empresaId);
+    const autor = String(req.body.autor || '').trim();
+    const comentario = String(req.body.comentario || '').trim();
+    const nota = Number(req.body.nota);
+    const empresa = await Empresa.findOne({ where: { id: empresaId, status_empresa: 'aprovada' } });
+
+    if (!empresa) return res.status(400).json({ erro: 'Selecione uma empresa válida.' });
+    if (autor.length < 2 || autor.length > 120) {
+      return res.status(400).json({ erro: 'Informe um nome entre 2 e 120 caracteres.' });
+    }
+    if (!Number.isInteger(nota) || nota < 1 || nota > 5) {
+      return res.status(400).json({ erro: 'A nota deve ser um número inteiro de 1 a 5.' });
+    }
+    if (comentario.length < 5 || comentario.length > 2000) {
+      return res.status(400).json({ erro: 'O comentário deve ter entre 5 e 2.000 caracteres.' });
+    }
+
+    const avaliacao = await Avaliacao.create({
+      empresaId: empresa.id,
+      autor,
+      nota,
+      comentario,
+      status: 'pendente'
+    });
+    res.status(201).json({ mensagem: 'Avaliação enviada para análise.', dados: { id: avaliacao.id, status: avaliacao.status } });
+  } catch (erro) { next(erro); }
+});
+
 router.use('/admin', exigirAdmin);
 
 router.get('/admin/categorias', async (req, res, next) => {
@@ -72,11 +117,15 @@ router.put('/admin/avaliacoes/:id', async (req, res, next) => {
   try {
     const avaliacao = await Avaliacao.findByPk(req.params.id);
     if (!avaliacao) return res.status(404).json({ erro: 'Avaliação não encontrada.' });
+    const status = req.body.status ?? avaliacao.status;
+    if (!['pendente', 'aprovada', 'rejeitada'].includes(status)) {
+      return res.status(400).json({ erro: 'Status de avaliação inválido.' });
+    }
     await avaliacao.update({
       autor: req.body.autor ?? avaliacao.autor,
       nota: req.body.nota == null ? avaliacao.nota : Number(req.body.nota),
       comentario: req.body.comentario ?? avaliacao.comentario,
-      status: req.body.status ?? avaliacao.status
+      status
     });
     res.json({ dados: avaliacao });
   } catch (erro) { next(erro); }

@@ -19,4 +19,14 @@ body { margin: 0; min-width: 320px; background: #0b0e14; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 .tags span { padding: 4px 8px; border-radius: 999px; background: #222d40; color: #c6d5f2; font-size: .75rem; }
 .state-message { padding: 28px 0; color: #aeb9c9; text-align: center; }
+.review-toggle { margin-top: 16px; color: #dbe6f7; border-color: #46546b; }
+.review-area { margin-top: 18px; padding-top: 16px; border-top: 1px solid #303b4b; }
+.review-area h3 { margin: 12px 0; color: #f1f5fb; font-size: 1rem; }
+.review-area label { display: block; margin: 10px 0 5px; color: #b9c5d6; }
+.review-area input, .review-area select, .review-area textarea { background: #0f141d; color: #fff; border-color: #3b4658; }
+.review-area button[type="submit"] { margin-top: 12px; }
+.review-item { padding: 10px 0; border-bottom: 1px solid #293344; }
+.review-item strong { color: #dbe6f7; }
+.review-success { color: #8fe0ad !important; }
+.review-error { color: #ff9a9a !important; }
 @media (max-width: 680px) { .topbar { align-items: flex-start; flex-direction: column; } .toolbar { grid-template-columns: 1fr; } }

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moderação de avaliações | Novacody</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main class="admin-container">
+    <div class="topo-admin">
+      <div><h1>Moderação de avaliações</h1><p class="admin-subtitulo">Avaliações enviadas pelos visitantes.</p></div>
+      <a class="voltaradm" href="/area-admin">← Painel</a>
+    </div>
+    {{#if mensagem}}<p role="status">{{mensagem}}</p>{{/if}}
+    <section class="admin-section">
+      <h2>Avaliações recebidas</h2>
+      {{#each avaliacoes}}
+        <article class="empresa-card-admin">
+          <h3>{{empresa.nome}}</h3>
+          <p><strong>{{autor}}</strong> · {{nota}}/5</p>
+          <p>{{comentario}}</p>
+          <p>Status: <strong>{{status}}</strong></p>
+          <div class="botoes-admin">
+            {{#unless (eq status "aprovada")}}
+              <form action="/avaliacoes/{{id}}/status" method="POST">
+                <input type="hidden" name="status" value="aprovada">
+                <button class="btn-verde" type="submit">Aprovar</button>
+              </form>
+            {{/unless}}
+            {{#unless (eq status "rejeitada")}}
+              <form action="/avaliacoes/{{id}}/status" method="POST">
+                <input type="hidden" name="status" value="rejeitada">
+                <button class="btn-branco" type="submit">Rejeitar</button>
+              </form>
+            {{/unless}}
+            <form action="/avaliacoes/{{id}}/excluir" method="POST">
+              <button class="btn-vermelho" type="submit">Excluir</button>
+            </form>
+          </div>
+        </article>
+      {{else}}
+        <p class="texto-vazio">Nenhuma avaliação recebida.</p>
+      {{/each}}
+    </section>
+  </main>
+</body>
+</html>
