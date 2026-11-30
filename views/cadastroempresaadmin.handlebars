@@ -1,140 +1,61 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-
 <head>
-    <meta charset="UTF-8">
-    <title>Cadastro Empresa</title>
-    <link rel="icon" type="image/x-icon" href="/img/iconelogin.png">
-    <link rel="stylesheet" href="/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cadastro Empresa | Novacody</title>
+  <link rel="icon" type="image/x-icon" href="/img/iconelogin.png">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
-
 <body>
-
-    <main class="form-container">
-
-        <a href="/area-admin" class="voltaradm">
-            ← Voltar
-        </a>
-
-        <div class="form-box">
-
-            <h1>Cadastro de Empresa Parceira</h1>
-
-            <p>
-                Preencha os Dados da Empresa para Parceria com o IFPE
-            </p>
-
-            <form action="/empresa/admin" method="POST">
-
-                <label for="campo-Nome-Empresa">Nome da Empresa/Projeto *</label>
-                <input
-                    type="text"
-                    name="nome"
-                    id="campo-Nome-Empresa"
-                    autocomplete="organization"
-                >
-
-                <label for="campo-CNPJ">CNPJ *</label>
-                <input
-                    type="text"
-                    name="cnpj"
-                    id="campo-CNPJ"
-                >
-
-                <label for="campo-E-mail">E-mail *</label>
-                <input
-                    type="email"
-                    name="email"
-                    id="campo-E-mail"
-                    autocomplete="email"
-                >
-
-                <label for="campo-Telefone">Telefone *</label>
-                <input
-                    type="tel"
-                    name="telefone"
-                    id="campo-Telefone"
-                    autocomplete="tel"
-                >
-
-                <label for="campo-Contato">Pessoa do Contato *</label>
-                <input
-                    type="text"
-                    name="contato"
-                    id="campo-Contato"
-                    autocomplete="name"
-                >
-
-                <label for="campo-Endereco">Endereço *</label>
-                <input
-                    type="text"
-                    name="endereco"
-                    id="campo-Endereco"
-                    autocomplete="street-address"
-                >
-
-                <br>
-
-                <h2>Informações de Parceria</h2>
-
-                <label for="campo-Tipo-Parceria">Tipo de Parceria *</label>
-                <input
-                    type="text"
-                    name="tipo_parceria"
-                    id="campo-Tipo-Parceria"
-                >
-
-                <label for="campo-Website">Website</label>
-                <input
-                    type="url"
-                    name="website"
-                    id="campo-Website"
-                    autocomplete="url"
-                >
-
-                <label for="campo-Vagas">Vagas Disponíveis</label>
-                <input
-                    type="number"
-                    name="quantidade_vagas"
-                    id="campo-Vagas"
-                >
-
-                <div class="checkbox-area">
-
-                    <input
-                        type="checkbox"
-                        name="aceita_estagiario"
-                        id="campo-Aceita-Estagiarios"
-                    >
-
-                    <label for="campo-Aceita-Estagiarios">Aceita Estagiários</label>
-
-                </div>
-
-                <label for="campo-Observacoes">Observações</label>
-
-                <textarea name="observacoes" id="campo-Observacoes"></textarea>
-
-                <div class="botoes">
-
-                    <a href="/" class="btn-cancelar">
-                        Cancelar
-                    </a>
-
-                    <button
-                        type="submit"
-                        class="btn-cadastro"
-                    >
-                        Cadastrar Empresa
-                    </button>
-
-                </div>
-
-            </form>
-
+  <main class="form-container">
+    <a href="/area-admin" class="voltaradm">← Voltar</a>
+    <div class="form-box">
+      <h1>Cadastro de Empresa Parceira</h1>
+      <p>Preencha os dados da empresa para parceria com o IFPE.</p>
+      {{#if erro}}<p role="alert">{{erro}}</p>{{/if}}
+      <form action="/empresa/admin" method="POST">
+        <h2>Informações da empresa</h2>
+        <label for="campo-Nome-Empresa">Nome da Empresa/Projeto *</label>
+        <input type="text" name="nome" id="campo-Nome-Empresa" autocomplete="organization" required>
+        <label for="campo-CNPJ">CNPJ</label>
+        <input type="text" name="cnpj" id="campo-CNPJ">
+        <label for="campo-E-mail">E-mail institucional</label>
+        <input type="email" name="email" id="campo-E-mail" autocomplete="email">
+        <label for="campo-Telefone">Telefone</label>
+        <input type="tel" name="telefone" id="campo-Telefone" autocomplete="tel">
+        <label for="campo-Contato">Pessoa do contato</label>
+        <input type="text" name="contato" id="campo-Contato" autocomplete="name">
+        <label for="campo-Endereco">Endereço</label>
+        <input type="text" name="endereco" id="campo-Endereco" autocomplete="street-address">
+        <label for="campo-Tipo-Parceria">Tipo de parceria</label>
+        <input type="text" name="tipo_parceria" id="campo-Tipo-Parceria">
+        <label for="campo-Website">Website</label>
+        <input type="url" name="website" id="campo-Website" autocomplete="url">
+        <label for="campo-Vagas">Vagas disponíveis</label>
+        <input type="number" min="0" name="quantidade_vagas" id="campo-Vagas">
+        <div class="checkbox-area">
+          <input type="checkbox" name="aceita_estagiario" id="campo-Aceita-Estagiarios">
+          <label for="campo-Aceita-Estagiarios">Aceita estagiários</label>
         </div>
+        <label for="campo-Observacoes">Observações</label>
+        <textarea name="observacoes" id="campo-Observacoes"></textarea>
 
-    </main>
+        <h2>Conta do representante (opcional)</h2>
+        <p>Se preencher estes campos, a conta será criada e vinculada automaticamente à empresa.</p>
+        <label for="representante-nome">Nome do representante</label>
+        <input type="text" name="representante_nome" id="representante-nome">
+        <label for="representante-email">E-mail de acesso</label>
+        <input type="email" name="representante_email" id="representante-email">
+        <label for="representante-senha">Senha (mínimo de 8 caracteres)</label>
+        <input type="password" name="representante_senha" id="representante-senha" minlength="8">
 
+        <div class="botoes">
+          <a href="/area-admin/aprovadas" class="btn-cancelar">Cancelar</a>
+          <button type="submit" class="btn-cadastro">Cadastrar empresa</button>
+        </div>
+      </form>
+    </div>
+  </main>
 </body>
 </html>

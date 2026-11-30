@@ -21,7 +21,6 @@ async function listarPublicas(req, res, next) {
 
 function formularioCadastro(req, res) { res.render('cadastroempresa'); }
 
-
 async function solicitarCadastro(req, res, next) {
   try {
     const nome = String(req.body.representante_nome || '').trim();
@@ -36,7 +35,6 @@ async function solicitarCadastro(req, res, next) {
     }
 
     const existente = await Usuario.findOne({ where: { email } });
-
     if (existente) {
       return res.status(400).render('cadastroempresa', {
         erro: 'Este e-mail já está cadastrado como representante.'
@@ -44,28 +42,18 @@ async function solicitarCadastro(req, res, next) {
     }
 
     const senhaHash = await bcrypt.hash(senha, 12);
-
     await sequelize.transaction(async (transaction) => {
       const empresa = await Empresa.create(
         { ...dadosEmpresa(req.body), status_empresa: 'pendente' },
         { transaction }
       );
-
       await Usuario.create({
-        nome,
-        email,
-        senha: senhaHash,
-        empresaId: empresa.id,
-        ativo: false
+        nome, email, senha: senhaHash, empresaId: empresa.id, ativo: false
       }, { transaction });
     });
-
     res.render('cadastroconcluido');
-  } catch (erro) {
-    next(erro);
-  }
+  } catch (erro) { next(erro); }
 }
-
 
 async function listarAdmin(req, res, next) {
   try {
@@ -85,14 +73,38 @@ function formularioAdmin(req, res) { res.render('cadastroempresaadmin'); }
 
 async function criarPeloAdmin(req, res, next) {
   try {
-    await Empresa.create({ ...dadosEmpresa(req.body), status_empresa: 'aprovada' });
+    const representante = dadosRepresentante(req.body);
+    const informouRepresentante = Boolean(representante.nome || representante.email || representante.senha);
+    if (informouRepresentante && (!representante.nome || !representante.email || representante.senha.length < 8)) {
+      return res.status(400).render('cadastroempresaadmin', {
+        erro: 'Para cadastrar o representante, informe nome, e-mail e senha com pelo menos 8 caracteres.'
+      });
+    }
+    if (informouRepresentante && await Usuario.findOne({ where: { email: representante.email } })) {
+      return res.status(400).render('cadastroempresaadmin', { erro: 'Este e-mail já está cadastrado como representante.' });
+    }
+
+    await sequelize.transaction(async (transaction) => {
+      const empresa = await Empresa.create({ ...dadosEmpresa(req.body), status_empresa: 'aprovada' }, { transaction });
+      if (informouRepresentante) {
+        await Usuario.create({
+          nome: representante.nome,
+          email: representante.email,
+          senha: await bcrypt.hash(representante.senha, 12),
+          empresaId: empresa.id,
+          ativo: true
+        }, { transaction });
+      }
+    });
     res.redirect('/area-admin/aprovadas');
   } catch (erro) { next(erro); }
 }
 
 async function formularioEdicao(req, res, next) {
   try {
-    const empresa = await Empresa.findByPk(req.params.id);
+    const empresa = await Empresa.findByPk(req.params.id, {
+      include: [{ model: Usuario, as: 'usuario', attributes: ['id', 'nome', 'email', 'ativo'] }]
+    });
     if (!empresa) return res.status(404).render('erros/404');
     res.render('editarempresa', { empresa });
   } catch (erro) { next(erro); }
@@ -100,35 +112,70 @@ async function formularioEdicao(req, res, next) {
 
 async function atualizar(req, res, next) {
   try {
-    const empresa = await Empresa.findByPk(req.params.id);
+    const empresa = await Empresa.findByPk(req.params.id, {
+      include: [{ model: Usuario, as: 'usuario' }]
+    });
     if (!empresa) return res.status(404).render('erros/404');
-    await empresa.update(dadosEmpresa(req.body));
+
+    const representante = dadosRepresentante(req.body);
+    const informouRepresentante = Boolean(representante.nome || representante.email || representante.senha);
+    const atual = empresa.usuario;
+
+    if (informouRepresentante) {
+      if (!representante.nome || !representante.email || (!atual && representante.senha.length < 8) || (representante.senha && representante.senha.length < 8)) {
+        return res.status(400).render('editarempresa', {
+          empresa,
+          erro: 'Informe nome e e-mail do representante. Para novo acesso, a senha deve ter pelo menos 8 caracteres.'
+        });
+      }
+
+      const duplicado = await Usuario.findOne({
+        where: {
+          email: representante.email,
+          ...(atual ? { id: { [Op.ne]: atual.id } } : {})
+        }
+      });
+      if (duplicado) {
+        return res.status(400).render('editarempresa', {
+          empresa,
+          erro: 'Este e-mail já está sendo utilizado por outro representante.'
+        });
+      }
+    }
+
+    await sequelize.transaction(async (transaction) => {
+      await empresa.update(dadosEmpresa(req.body), { transaction });
+      if (informouRepresentante) {
+        const dados = { nome: representante.nome, email: representante.email };
+        if (representante.senha) dados.senha = await bcrypt.hash(representante.senha, 12);
+        if (atual) {
+          await atual.update(dados, { transaction });
+        } else {
+          await Usuario.create({
+            ...dados,
+            senha: await bcrypt.hash(representante.senha, 12),
+            empresaId: empresa.id,
+            ativo: empresa.status_empresa === 'aprovada'
+          }, { transaction });
+        }
+      }
+    });
+
     res.redirect(empresa.status_empresa === 'pendente' ? '/area-admin/pendentes' : '/area-admin/aprovadas');
   } catch (erro) { next(erro); }
 }
 
-
 async function aprovar(req, res, next) {
   try {
     const empresa = await Empresa.findByPk(req.params.id);
-
     if (!empresa) return res.status(404).render('erros/404');
-
     await sequelize.transaction(async (transaction) => {
       await empresa.update({ status_empresa: 'aprovada' }, { transaction });
-
-      await Usuario.update(
-        { ativo: true },
-        { where: { empresaId: empresa.id }, transaction }
-      );
+      await Usuario.update({ ativo: true }, { where: { empresaId: empresa.id }, transaction });
     });
-
     res.redirect('/area-admin/pendentes');
-  } catch (erro) {
-    next(erro);
-  }
+  } catch (erro) { next(erro); }
 }
-
 
 async function excluir(req, res, next) {
   try {
@@ -138,6 +185,14 @@ async function excluir(req, res, next) {
     await empresa.destroy();
     res.redirect(destino);
   } catch (erro) { next(erro); }
+}
+
+function dadosRepresentante(body) {
+  return {
+    nome: String(body.representante_nome || '').trim(),
+    email: String(body.representante_email || '').trim().toLowerCase(),
+    senha: String(body.representante_senha || '')
+  };
 }
 
 function dadosEmpresa(body) {
