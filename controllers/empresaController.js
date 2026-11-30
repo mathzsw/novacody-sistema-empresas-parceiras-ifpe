@@ -1,5 +1,7 @@
 const { Op } = require('sequelize');
-const { Empresa } = require('../models');
+const bcrypt = require('bcrypt');
+const sequelize = require('../config/bd');
+const { Empresa, Usuario } = require('../models');
 
 async function listarPublicas(req, res, next) {
   try {
@@ -19,12 +21,51 @@ async function listarPublicas(req, res, next) {
 
 function formularioCadastro(req, res) { res.render('cadastroempresa'); }
 
+
 async function solicitarCadastro(req, res, next) {
   try {
-    await Empresa.create({ ...dadosEmpresa(req.body), status_empresa: 'pendente' });
+    const nome = String(req.body.representante_nome || '').trim();
+    const email = String(req.body.representante_email || '').trim().toLowerCase();
+    const senha = String(req.body.representante_senha || '');
+    const confirmacao = String(req.body.representante_confirmacao || '');
+
+    if (!nome || !email || senha.length < 8 || senha !== confirmacao) {
+      return res.status(400).render('cadastroempresa', {
+        erro: 'Confira os dados do representante. A senha deve ter pelo menos 8 caracteres e as senhas precisam coincidir.'
+      });
+    }
+
+    const existente = await Usuario.findOne({ where: { email } });
+
+    if (existente) {
+      return res.status(400).render('cadastroempresa', {
+        erro: 'Este e-mail já está cadastrado como representante.'
+      });
+    }
+
+    const senhaHash = await bcrypt.hash(senha, 12);
+
+    await sequelize.transaction(async (transaction) => {
+      const empresa = await Empresa.create(
+        { ...dadosEmpresa(req.body), status_empresa: 'pendente' },
+        { transaction }
+      );
+
+      await Usuario.create({
+        nome,
+        email,
+        senha: senhaHash,
+        empresaId: empresa.id,
+        ativo: false
+      }, { transaction });
+    });
+
     res.render('cadastroconcluido');
-  } catch (erro) { next(erro); }
+  } catch (erro) {
+    next(erro);
+  }
 }
+
 
 async function listarAdmin(req, res, next) {
   try {
@@ -66,14 +107,28 @@ async function atualizar(req, res, next) {
   } catch (erro) { next(erro); }
 }
 
+
 async function aprovar(req, res, next) {
   try {
     const empresa = await Empresa.findByPk(req.params.id);
+
     if (!empresa) return res.status(404).render('erros/404');
-    await empresa.update({ status_empresa: 'aprovada' });
+
+    await sequelize.transaction(async (transaction) => {
+      await empresa.update({ status_empresa: 'aprovada' }, { transaction });
+
+      await Usuario.update(
+        { ativo: true },
+        { where: { empresaId: empresa.id }, transaction }
+      );
+    });
+
     res.redirect('/area-admin/pendentes');
-  } catch (erro) { next(erro); }
+  } catch (erro) {
+    next(erro);
+  }
 }
+
 
 async function excluir(req, res, next) {
   try {

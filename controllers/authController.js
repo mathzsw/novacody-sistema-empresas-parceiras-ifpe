@@ -28,19 +28,44 @@ async function loginAdmin(req, res, next) {
   } catch (erro) { next(erro); }
 }
 
+
 async function loginRepresentante(req, res, next) {
   try {
     const email = String(req.body.email || '').trim().toLowerCase();
-    const usuario = await Usuario.findOne({ where: { email, ativo: true } });
+
+    const usuario = await Usuario.findOne({
+      where: { email, ativo: true },
+      include: [{
+        model: require('../models').Empresa,
+        as: 'empresa',
+        where: { status_empresa: 'aprovada' }
+      }]
+    });
+
     if (!await autenticar(usuario, String(req.body.senha || ''))) {
-      return res.status(401).render('usuarios/login', { erro: 'E-mail ou senha inválidos.' });
+      return res.status(401).render('usuarios/login', {
+        erro: 'E-mail ou senha inválidos.'
+      });
     }
+
     req.session.regenerate((erro) => {
       if (erro) return next(erro);
-      req.session.usuario = { id: usuario.id, nome: usuario.nome, email: usuario.email, papel: 'representante', empresaId: usuario.empresaId };
-      req.session.save((falha) => falha ? next(falha) : res.redirect('/minha-empresa'));
+
+      req.session.usuario = {
+        id: usuario.id,
+        nome: usuario.nome,
+        email: usuario.email,
+        papel: 'representante',
+        empresaId: usuario.empresaId
+      };
+
+      req.session.save((falha) =>
+        falha ? next(falha) : res.redirect('/minha-empresa')
+      );
     });
-  } catch (erro) { next(erro); }
+  } catch (erro) {
+    next(erro);
+  }
 }
 
 function logout(req, res, next) {

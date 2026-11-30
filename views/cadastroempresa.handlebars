@@ -1,75 +1,61 @@
+
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Solicitar Cadastro</title>
     <link rel="icon" type="image/x-icon" href="/img/iconelogin.png">
     <link rel="stylesheet" href="/css/style.css">
 </head>
-
 <body>
-
     <main class="form-container">
-
-        <a href="/" class="voltar">
-            ← Voltar
-        </a>
+        <a href="/" class="voltar">← Voltar</a>
 
         <div class="form-box">
             <h1>Solicitação de Cadastro</h1>
-
             <p>
-                Preencha o formulário abaixo para solicitar o cadastro da sua empresa
-                como parceira do IFPE. Após o envio, sua solicitação será analisada
-                pela equipe administrativa.
+                Preencha os dados da empresa e do seu representante.
+                Após o envio, a solicitação será analisada pela equipe administrativa.
             </p>
         </div>
 
         <div class="form-box">
-
-            <h2>Solicitar Cadastro de Empresa Parceira</h2>
-
-            <p>
-                Preencha os Dados da Empresa para Parceria com o IFPE
-            </p>
+            <h2>Dados da Empresa</h2>
 
             <form action="/empresa" method="POST">
-
-                
                 <label for="campo-Nome-Empresa">Nome da Empresa/Projeto *</label>
-                <input type="text" name="nome" id="campo-Nome-Empresa" autocomplete="organization">
+                <input type="text" name="nome" id="campo-Nome-Empresa" autocomplete="organization" required>
 
                 <label for="campo-CNPJ">CNPJ *</label>
-                <input type="text" name="cnpj" id="campo-CNPJ">
+                <input type="text" name="cnpj" id="campo-CNPJ" required>
 
-                <label for="campo-Email">E-mail *</label>
-                <input type="email" name="email" id="campo-Email" autocomplete="email">
+                <label for="campo-Email">E-mail institucional *</label>
+                <input type="email" name="email" id="campo-Email" autocomplete="email" required>
 
                 <label for="campo-Telefone">Telefone *</label>
-                <input type="tel" name="telefone" id="campo-Telefone" autocomplete="tel">
+                <input type="tel" name="telefone" id="campo-Telefone" autocomplete="tel" required>
 
                 <label for="campo-Contato">Pessoa do Contato *</label>
-                <input type="text" name="contato" id="campo-Contato" autocomplete="name">
+                <input type="text" name="contato" id="campo-Contato" required>
 
                 <label for="campo-Endereco">Endereço *</label>
-                <input type="text" name="endereco" id="campo-Endereco" autocomplete="street-address">
-
-                <br>
+                <input type="text" name="endereco" id="campo-Endereco" autocomplete="street-address" required>
 
                 <h3>Informações de Parceria</h3>
 
                 <label for="campo-Tipo-Parceria">Tipo de Parceria *</label>
-                <input type="text" name="tipo_parceria" id="campo-Tipo-Parceria">
+                <select name="tipo_parceria" id="campo-Tipo-Parceria" required>
+                    <option value="">Selecione</option>
+                    <option value="Estágio">Estágio</option>
+                    <option value="Emprego">Emprego</option>
+                    <option value="Projeto de Extensão">Projeto de Extensão</option>
+                </select>
 
-                <label for="campo-Website"  >Website</label>
-                <input
-                    type="url"
-                    name="website"
-                    id="campo-Website"
-                    autocomplete="url"
-                >
+                <label for="campo-Website">Website</label>
+                <input type="url" name="website" id="campo-Website" autocomplete="url">
 
-                <label for="campo-Vagas"    >Vagas Disponíveis</label>
+                <label for="campo-Vagas">Vagas Disponíveis</label>
                 <input type="number" name="quantidade_vagas" id="campo-Vagas" min="0">
 
                 <div class="checkbox-area">
@@ -80,21 +66,27 @@
                 <label for="campo-Observacoes">Observações</label>
                 <textarea name="observacoes" id="campo-Observacoes"></textarea>
 
+                <h2>Dados do Representante</h2>
+                <p>O representante será responsável pelo acesso e gerenciamento das informações da empresa no Novacody.</p>
+
+                <label for="representante-nome">Nome completo *</label>
+                <input type="text" name="representante_nome" id="representante-nome" autocomplete="name" required>
+
+                <label for="representante-email">E-mail de acesso *</label>
+                <input type="email" name="representante_email" id="representante-email" autocomplete="username" required>
+
+                <label for="representante-senha">Senha *</label>
+                <input type="password" name="representante_senha" id="representante-senha" minlength="8" autocomplete="new-password" required>
+
+                <label for="representante-confirmacao">Confirmar senha *</label>
+                <input type="password" name="representante_confirmacao" id="representante-confirmacao" minlength="8" autocomplete="new-password" required>
+
                 <div class="botoes">
-                    <a href="/" class="btn-cancelar">
-                        Cancelar
-                    </a>
-
-                    <button type="submit" class="btn-cadastro">
-                        Solicitar Cadastro
-                    </button>
+                    <a href="/" class="btn-cancelar">Cancelar</a>
+                    <button type="submit" class="btn-cadastro">Solicitar Cadastro</button>
                 </div>
-
             </form>
-
         </div>
-
     </main>
-
 </body>
 </html>
