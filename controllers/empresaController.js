@@ -102,32 +102,39 @@ async function criarPeloAdmin(req, res, next) {
 
 async function formularioEdicao(req, res, next) {
   try {
-    const empresa = await Empresa.findByPk(req.params.id, {
-      include: [{ model: Usuario, as: 'usuario', attributes: ['id', 'nome', 'email', 'ativo'] }]
-    });
+    const empresa = await Empresa.findByPk(req.params.id);
     if (!empresa) return res.status(404).render('erros/404');
-    const dados = empresa.get({ plain: true });
-    const representante = dados.usuario || null;
-    res.render('editarempresa', { empresa: dados, representante });
+
+    // Busca separadamente para não depender do include/alias da associação.
+    const representante = await Usuario.findOne({
+      where: { empresaId: empresa.id },
+      attributes: ['id', 'nome', 'email', 'ativo']
+    });
+
+    res.render('editarempresa', {
+      empresa: empresa.get({ plain: true }),
+      representante: representante ? representante.get({ plain: true }) : null
+    });
   } catch (erro) { next(erro); }
 }
 
 async function atualizar(req, res, next) {
   try {
-    const empresa = await Empresa.findByPk(req.params.id, {
-      include: [{ model: Usuario, as: 'usuario' }]
-    });
+    const empresa = await Empresa.findByPk(req.params.id);
     if (!empresa) return res.status(404).render('erros/404');
 
     const representante = dadosRepresentante(req.body);
     const informouRepresentante = Boolean(representante.nome || representante.email || representante.senha);
-    const atual = empresa.usuario;
+    const atual = await Usuario.findOne({
+      where: { empresaId: empresa.id },
+      attributes: ['id', 'nome', 'email', 'ativo']
+    });
 
     if (informouRepresentante) {
       if (!representante.nome || !representante.email || (!atual && representante.senha.length < 8) || (representante.senha && representante.senha.length < 8)) {
         return res.status(400).render('editarempresa', {
           empresa: empresa.get({ plain: true }),
-          representante: empresa.usuario ? empresa.usuario.get({ plain: true }) : null,
+          representante: atual ? atual.get({ plain: true }) : null,
           erro: 'Informe nome e e-mail do representante. Para novo acesso, a senha deve ter pelo menos 8 caracteres.'
         });
       }
@@ -141,7 +148,7 @@ async function atualizar(req, res, next) {
       if (duplicado) {
         return res.status(400).render('editarempresa', {
           empresa: empresa.get({ plain: true }),
-          representante: empresa.usuario ? empresa.usuario.get({ plain: true }) : null,
+          representante: atual ? atual.get({ plain: true }) : null,
           erro: 'Este e-mail já está sendo utilizado por outro representante.'
         });
       }
