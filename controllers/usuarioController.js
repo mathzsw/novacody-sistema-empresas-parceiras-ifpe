@@ -24,7 +24,7 @@ async function formularioCadastro(req, res, next) {
 async function criar(req, res, next) {
   try {
     const empresaId = Number(req.body.empresaId);
-    const empresa = await Empresa.findByPk(empresaId);
+    const empresa = await Empresa.findOne({ where: { id: empresaId, status_empresa: 'aprovada' } });
     const senha = String(req.body.senha || '');
     if (!empresa || senha.length < 8 || !req.body.nome || !req.body.email) {
       return carregarFormulario(res.status(400), { erro: 'Informe os dados, selecione uma empresa aprovada e use uma senha com pelo menos 8 caracteres.' });
@@ -52,7 +52,7 @@ async function atualizar(req, res, next) {
   try {
     const usuario = await Usuario.findByPk(req.params.id);
     if (!usuario) return res.status(404).render('erros/404');
-    const empresa = await Empresa.findByPk(req.body.empresaId);
+    const empresa = await Empresa.findOne({ where: { id: Number(req.body.empresaId), status_empresa: 'aprovada' } });
     if (!empresa || !req.body.nome || !req.body.email) {
       const atual = await Usuario.findByPk(req.params.id, { attributes: ['id', 'nome', 'email', 'ativo', 'empresaId'] });
       return carregarFormulario(res.status(400), { usuario: atual, edicao: true, erro: 'Informe os dados e selecione uma empresa aprovada.' });
