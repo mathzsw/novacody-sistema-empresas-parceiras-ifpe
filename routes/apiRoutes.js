@@ -64,7 +64,123 @@ router.post('/avaliacoes', async (req, res, next) => {
   } catch (erro) { next(erro); }
 });
 
+
+const bcrypt = require('bcrypt');
+const { Admin } = require('../models');
+
+// Endpoints JSON consumidos pelo painel administrativo React.
+router.get('/auth/me', (req, res) => {
+  const usuario = req.session.usuario;
+  if (!usuario || usuario.papel !== 'admin') {
+    return res.status(200).json({ autenticado: false });
+  }
+  res.json({ autenticado: true, usuario: { id: usuario.id, nome: usuario.nome, email: usuario.email } });
+});
+
+router.post('/auth/login', async (req, res, next) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const senha = String(req.body.senha || '');
+    if (!email || !senha) return res.status(400).json({ erro: 'Informe e-mail e senha.' });
+    const admin = await Admin.findOne({ where: { email } });
+    if (!admin) return res.status(401).json({ erro: 'E-mail ou senha inválidos.' });
+
+    const senhaSalva = admin.senha || '';
+    let valida = /^\$2[aby]\$/.test(senhaSalva)
+      ? await bcrypt.compare(senha, senhaSalva)
+      : senhaSalva === senha;
+    if (!valida) return res.status(401).json({ erro: 'E-mail ou senha inválidos.' });
+
+    if (!/^\$2[aby]\$/.test(senhaSalva)) {
+      admin.senha = await bcrypt.hash(senha, 12);
+      await admin.save();
+    }
+
+    req.session.regenerate((erro) => {
+      if (erro) return next(erro);
+      req.session.usuario = { id: admin.id, nome: admin.nome, email: admin.email, papel: 'admin', tipo: admin.tipo };
+      req.session.save((falha) => {
+        if (falha) return next(falha);
+        res.json({ usuario: { id: admin.id, nome: admin.nome, email: admin.email } });
+      });
+    });
+  } catch (erro) { next(erro); }
+});
+
+router.post('/auth/logout', (req, res, next) => {
+  req.session.destroy((erro) => {
+    if (erro) return next(erro);
+    res.clearCookie('novacody.sid');
+    res.status(204).end();
+  });
+});
+
 router.use('/admin', exigirAdmin);
+
+
+router.get('/admin/empresas', async (req, res, next) => {
+  try {
+    const empresas = await Empresa.findAll({
+      include: [{ model: Categoria, as: 'categorias', attributes: ['id', 'nome'], through: { attributes: [] }, required: false }],
+      order: [['nome', 'ASC']]
+    });
+    res.json({ dados: empresas.map((empresa) => {
+      const dado = empresa.get({ plain: true });
+      return { ...dado, status: dado.status_empresa };
+    }) });
+  } catch (erro) { next(erro); }
+});
+
+router.post('/admin/empresas', async (req, res, next) => {
+  try {
+    const nome = String(req.body.nome || '').trim();
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const status = String(req.body.status || 'pendente');
+    if (!nome || !email) return res.status(400).json({ erro: 'Nome e e-mail são obrigatórios.' });
+    if (!['pendente', 'aprovada', 'rejeitada'].includes(status)) return res.status(400).json({ erro: 'Status inválido.' });
+    const empresa = await Empresa.create({
+      nome, email, cnpj: String(req.body.cnpj || '').trim() || null,
+      telefone: req.body.telefone || null, endereco: req.body.endereco || null,
+      tipo_parceria: req.body.tipo_parceria || null, status_empresa: status
+    });
+    res.status(201).json({ dados: { ...empresa.get({ plain: true }), status: empresa.status_empresa } });
+  } catch (erro) {
+    if (erro.name === 'SequelizeUniqueConstraintError') return res.status(409).json({ erro: 'Já existe uma empresa com esse CNPJ.' });
+    next(erro);
+  }
+});
+
+router.put('/admin/empresas/:id', async (req, res, next) => {
+  try {
+    const empresa = await Empresa.findByPk(req.params.id);
+    if (!empresa) return res.status(404).json({ erro: 'Empresa não encontrada.' });
+    const atualizacao = {};
+    for (const campo of ['nome', 'cnpj', 'email', 'telefone', 'endereco', 'tipo_parceria']) {
+      if (Object.hasOwn(req.body, campo)) atualizacao[campo] = req.body[campo];
+    }
+    if (Object.hasOwn(req.body, 'status')) {
+      if (!['pendente', 'aprovada', 'rejeitada'].includes(req.body.status)) return res.status(400).json({ erro: 'Status inválido.' });
+      atualizacao.status_empresa = req.body.status;
+    }
+    if (atualizacao.nome !== undefined) atualizacao.nome = String(atualizacao.nome).trim();
+    if (atualizacao.email !== undefined) atualizacao.email = String(atualizacao.email).trim().toLowerCase();
+    if (atualizacao.cnpj !== undefined) atualizacao.cnpj = String(atualizacao.cnpj || '').trim() || null;
+    await empresa.update(atualizacao);
+    res.json({ dados: { ...empresa.get({ plain: true }), status: empresa.status_empresa } });
+  } catch (erro) {
+    if (erro.name === 'SequelizeUniqueConstraintError') return res.status(409).json({ erro: 'Já existe uma empresa com esse CNPJ.' });
+    next(erro);
+  }
+});
+
+router.delete('/admin/empresas/:id', async (req, res, next) => {
+  try {
+    const empresa = await Empresa.findByPk(req.params.id);
+    if (!empresa) return res.status(404).json({ erro: 'Empresa não encontrada.' });
+    await empresa.destroy();
+    res.status(204).end();
+  } catch (erro) { next(erro); }
+});
 
 router.get('/admin/categorias', async (req, res, next) => {
   try { res.json({ dados: await Categoria.findAll({ order: [['nome', 'ASC']] }) }); }
