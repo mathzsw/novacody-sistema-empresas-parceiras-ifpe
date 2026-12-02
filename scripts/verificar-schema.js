@@ -85,6 +85,26 @@ async function verificarSchema() {
       }
     }
 
+    const unicas = await sequelize.query(
+      `SELECT tc.table_name, kcu.column_name
+       FROM information_schema.table_constraints tc
+       JOIN information_schema.key_column_usage kcu
+         ON tc.constraint_name = kcu.constraint_name
+        AND tc.constraint_schema = kcu.constraint_schema
+       WHERE tc.constraint_type = 'UNIQUE'
+         AND tc.constraint_schema = current_schema()`,
+      { type: QueryTypes.SELECT }
+    );
+    console.log('\nVerificação das associações 1:1:');
+    for (const [tabela, coluna] of [['perfil_empresa', 'empresaId'], ['usuario', 'empresaId']]) {
+      const existe = unicas.some((item) => item.table_name === tabela && item.column_name === coluna);
+      if (existe) console.log(`✓ ${tabela}.${coluna} é único`);
+      else {
+        console.error(`✗ Restrição UNIQUE ausente: ${tabela}.${coluna}`);
+        falhas++;
+      }
+    }
+
     if (falhas) {
       console.error(`\nSchema incompleto: ${falhas} verificação(ões) falharam.`);
       process.exitCode = 1;
