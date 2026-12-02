@@ -144,8 +144,11 @@ export default function App() {
           >
             {modoAdmin ? 'Voltar para Vitrine' : 'Área Administrativa (CRUD)'}
           </button>
-          <a className="uk-button uk-button-default" href="http://localhost:3000">
-            Sistema principal
+          <a className="uk-button uk-button-default" href="http://localhost:3000/loginempresa">
+            Área da Empresa
+          </a>
+          <a className="uk-button uk-button-default" href="http://localhost:3000/cadastroempresa">
+            Solicitar Cadastro
           </a>
         </nav>
       </header>
