@@ -1,4 +1,3 @@
-
 const path = require('node:path');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
@@ -7,17 +6,21 @@ const { Sequelize } = require('sequelize');
 const databaseUrl = process.env.DATABASE_URL?.trim();
 
 if (!databaseUrl) {
-  throw new Error('DATABASE_URL não configurada. O Novacody exige conexão com o Supabase.');
+  throw new Error('DATABASE_URL não configurada. Configure a connection string PostgreSQL do Supabase no arquivo .env.');
 }
+
+const usarSSL = process.env.DATABASE_SSL !== 'false';
 
 const sequelize = new Sequelize(databaseUrl, {
   dialect: 'postgres',
-  dialectOptions: {
-    ssl: {
-      require: true,
-      rejectUnauthorized: false
+  ...(usarSSL ? {
+    dialectOptions: {
+      ssl: {
+        require: true,
+        rejectUnauthorized: false
+      }
     }
-  },
+  } : {}),
   logging: false
 });
 
