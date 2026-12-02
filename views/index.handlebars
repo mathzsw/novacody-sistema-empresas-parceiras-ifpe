@@ -3,64 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Novacody | Empresas parceiras IFPE</title>
+  <title>Empresas Parceiras IFPE</title>
   <link rel="icon" type="image/x-icon" href="/img/iconelogin.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-  <main id="conteudo-principal" class="uk-container uk-container-large app-shell">
-    <header class="topbar">
-      <div>
-        <span class="eyebrow">IFPE · Jaboatão</span>
-        <h1>Novacody</h1>
-        <p>Empresas parceiras e oportunidades</p>
-      </div>
-      <nav aria-label="Navegação principal" class="topbar-nav">
-        <a class="uk-button uk-button-default" href="/loginadmin">Área Administrativa</a>
-        <a class="uk-button uk-button-default" href="/loginempresa">Área da Empresa</a>
-        <a class="uk-button uk-button-primary" href="/cadastroempresa">Solicitar Cadastro</a>
+  <header class="ifpe-header">
+    <div class="container header-container">
+      <div class="logo-area"><img src="/img/ifpelogo.png" alt="IFPE"></div>
+      <nav class="header-buttons" aria-label="Acesso ao sistema">
+        <a href="/loginadmin">Área Administrativa</a>
+        <a href="/loginempresa">Área da Empresa</a>
+        <a href="/cadastroempresa">Solicitar Cadastro</a>
       </nav>
-    </header>
-
-    <form action="/" method="GET" class="toolbar uk-card uk-card-default uk-card-body" aria-label="Filtros de empresas">
-      <div>
-        <label class="uk-form-label" for="campo-busca">Buscar empresa</label>
-        <input class="uk-input" id="campo-busca" type="search" name="busca" autocomplete="off" value="{{busca}}" placeholder="Nome, CNPJ ou e-mail">
+    </div>
+  </header>
+  <main id="conteudo-principal" class="container uk-container">
+    <h1>Empresas Parceiras IFPE</h1>
+    <p>Explore oportunidades de estágio, projeto de extensão e emprego.</p>
+    <form action="/" method="GET" class="uk-form-stacked">
+      <div class="barra-de-busca">
+        <label for="campo-busca" class="visually-hidden">Buscar empresas por nome, CNPJ ou e-mail</label>
+        <input class="uk-input" id="campo-busca" type="search" name="busca" autocomplete="off" value="{{busca}}" placeholder="Buscar por nome, CNPJ ou e-mail...">
       </div>
-      <div>
-        <label class="uk-form-label" for="filtro-tipo">Tipo de parceria</label>
+      <div class="filtro-area">
+        <label for="filtro-tipo" class="visually-hidden">Filtrar por tipo de parceria</label>
         <select class="uk-select" name="tipo" id="filtro-tipo">
-          <option value="">Todas as modalidades</option>
+          <option value="">Todas</option>
           <option value="Estágio" {{#if (eq tipo "Estágio")}}selected{{/if}}>Estágio</option>
           <option value="Emprego" {{#if (eq tipo "Emprego")}}selected{{/if}}>Emprego</option>
           <option value="Projeto de Extensão" {{#if (eq tipo "Projeto de Extensão")}}selected{{/if}}>Projeto de Extensão</option>
         </select>
+        <button class="uk-button uk-button-primary" type="submit">Filtrar</button>
       </div>
-      <button class="uk-button uk-button-primary" type="submit">Buscar</button>
-      <span class="result-count">{{empresas.length}} empresa(s)</span>
     </form>
-
-    <section class="company-grid" aria-label="Empresas parceiras">
+    <section class="empresas-grid uk-grid uk-grid-small uk-child-width-1-2@s" aria-label="Empresas aprovadas">
       {{#each empresas}}
-        <article class="uk-card uk-card-default uk-card-body company-card" data-empresa-id="{{id}}">
-          <span class="company-type">{{#if tipo_parceria}}{{tipo_parceria}}{{else}}Parceria IFPE{{/if}}</span>
+        <article class="empresa-card uk-card uk-card-default uk-card-body" data-empresa-id="{{id}}">
           <h2>{{nome}}</h2>
-          {{#if endereco}}<p>{{endereco}}</p>{{/if}}
-          {{#if cnpj}}<p><strong>CNPJ:</strong> {{cnpj}}</p>{{/if}}
-          {{#if email}}<p><a href="mailto:{{email}}">{{email}}</a></p>{{/if}}
+          {{#if tipo_parceria}}<p><strong>Parceria:</strong> {{tipo_parceria}}</p>{{/if}}
+          <p><strong>CNPJ:</strong> {{#if cnpj}}{{cnpj}}{{else}}Não informado{{/if}}</p>
+          {{#if email}}<p><strong>E-mail:</strong> <a href="mailto:{{email}}">{{email}}</a></p>{{/if}}
           {{#if telefone}}<p><strong>Telefone:</strong> {{telefone}}</p>{{/if}}
+          {{#if endereco}}<p><strong>Endereço:</strong> {{endereco}}</p>{{/if}}
+          {{#if website}}<p><a href="{{website}}" target="_blank" rel="noopener noreferrer">Acessar site institucional</a></p>{{/if}}
           {{#if contato}}<p><strong>Contato:</strong> {{contato}}</p>{{/if}}
-          {{#if website}}<p><a href="{{website}}" target="_blank" rel="noopener noreferrer">Site institucional</a></p>{{/if}}
-          {{#if quantidade_vagas}}<p class="vacancies">{{quantidade_vagas}} vaga(s)</p>{{/if}}
+          <p><strong>Vagas:</strong> {{#if quantidade_vagas}}{{quantidade_vagas}}{{else}}Não informadas{{/if}}</p>
+
           <button class="uk-button uk-button-default review-toggle" type="button" aria-expanded="false">Ver avaliações e avaliar</button>
           <section class="review-area" hidden aria-label="Avaliações da empresa">
             <h3>Avaliações publicadas</h3>
             <div class="review-list"><p>Carregando avaliações...</p></div>
             <h3>Deixe sua avaliação</h3>
-            <form class="review-form">
+            <form class="review-form uk-form-stacked">
               <label for="autor-{{id}}">Seu nome</label>
               <input class="uk-input" id="autor-{{id}}" name="autor" minlength="2" maxlength="120" required>
               <label for="nota-{{id}}">Nota</label>
@@ -79,13 +77,13 @@
           </section>
         </article>
       {{else}}
-        <p class="state-message">Nenhuma empresa encontrada.</p>
+        <p class="texto-vazio">Nenhuma empresa aprovada encontrada.</p>
       {{/each}}
     </section>
   </main>
 
   <script>
-    document.querySelectorAll('.company-card').forEach((card) => {
+    document.querySelectorAll('.empresa-card').forEach((card) => {
       const empresaId = card.dataset.empresaId;
       const toggle = card.querySelector('.review-toggle');
       const area = card.querySelector('.review-area');
@@ -130,7 +128,6 @@
 
       form.addEventListener('submit', async (evento) => {
         evento.preventDefault();
-        feedback.className = 'review-feedback';
         feedback.textContent = '';
         const dados = new FormData(form);
         const payload = {
@@ -147,11 +144,9 @@
           });
           const resultado = await resposta.json();
           if (!resposta.ok) throw new Error(resultado.erro || 'Não foi possível enviar a avaliação.');
-          feedback.classList.add('review-success');
           feedback.textContent = 'Avaliação enviada! Ela ficará visível após a aprovação do administrador.';
           form.reset();
         } catch (erro) {
-          feedback.classList.add('review-error');
           feedback.textContent = erro.message;
         }
       });
