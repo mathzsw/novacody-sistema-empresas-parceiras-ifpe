@@ -100,22 +100,29 @@ async function criarPeloAdmin(req, res, next) {
   } catch (erro) { next(erro); }
 }
 
+
 async function formularioEdicao(req, res, next) {
   try {
     const empresa = await Empresa.findByPk(req.params.id);
-    if (!empresa) return res.status(404).render('erros/404');
 
-    // Busca separadamente para não depender do include/alias da associação.
+    if (!empresa) {
+      return res.status(404).render('erros/404');
+    }
+
     const representante = await Usuario.findOne({
       where: { empresaId: empresa.id },
       attributes: ['id', 'nome', 'email', 'ativo']
     });
 
-    res.render('editarempresa', {
+    return res.render('editarempresa', {
       empresa: empresa.get({ plain: true }),
-      representante: representante ? representante.get({ plain: true }) : null
+      representante: representante
+        ? representante.get({ plain: true })
+        : null
     });
-  } catch (erro) { next(erro); }
+  } catch (erro) {
+    next(erro);
+  }
 }
 
 async function atualizar(req, res, next) {
