@@ -5,47 +5,62 @@ Sistema web para cadastro, consulta e gerenciamento de empresas parceiras do Ins
 ## Equipe
 
 - **Matheus Augusto Rodrigues de Alencar** — interface, integração e funcionalidades de empresas.
-- **Thaís Myller** (GitHub: [@taismll](https://github.com/taismll)) — colaboradora do projeto, com participação no gerenciamento administrativo, organização e desenvolvimento das funcionalidades.
+- **Thaís Myller** (GitHub: [@taismll](https://github.com/taismll)) — desenvolvimento das funcionalidades administrativas, organização e colaboração no projeto.
 
-## Implementações desta etapa — 25/11/2026
+## Funcionalidades
 
-- Separação da configuração Express (app.js) do ponto de entrada (servidor.js).
-- Organização em rotas, controllers, middlewares e models.
+- Cadastro público de empresas, com análise e aprovação administrativa.
 - Login administrativo e de representantes com sessão.
-- Hash de senhas com bcrypt, incluindo migração automática de senhas antigas no primeiro login válido.
+- Senhas protegidas com bcrypt.
 - Proteção de rotas administrativas e isolamento do painel do representante à própria empresa.
+- Gerenciamento de empresas, representantes e administradores.
 - Models: Admin, Empresa, PerfilEmpresa, Usuario, Categoria, Servico, Avaliacao e EmpresaCategoria.
 - Associações 1:1, 1:N e N:N.
-- Banco configurável: SQLite para desenvolvimento e PostgreSQL para Supabase por variável de ambiente.
 - API pública de empresas e categorias.
 - API administrativa para gerenciamento de categorias, perfis, avaliações e vínculos empresa-categoria.
-- Aplicação React separada com Vite e UIkit para listar e filtrar empresas aprovadas.
-- Script para criação segura do primeiro administrador.
-- Gestão administrativa de contas dos representantes e painel privado da empresa.
+- Vitrine React com Vite e UIkit para listar e filtrar empresas aprovadas, consultar avaliações e enviar avaliações para moderação.
+- Script para criação do primeiro administrador.
 
 ## Tecnologias
 
-Node.js, Express 5, Express Handlebars, Sequelize 6, SQLite, PostgreSQL/Supabase, bcrypt, express-session, dotenv, React, Vite e UIkit.
+Node.js, Express 5, Express Handlebars, Sequelize 6, PostgreSQL/Supabase, bcrypt, express-session, dotenv, React, Vite e UIkit.
 
-## Executar localmente
+## Requisitos
 
-Requisito: Node.js 22.23.4 ou superior.
+- Node.js **22.23.4 ou superior**.
+- Banco PostgreSQL no Supabase.
+- URL de conexão PostgreSQL do projeto Supabase.
 
-1. Instale as dependências:
+## Configuração local
+
+1. Instale as dependências do servidor:
 
 ```bash
 npm install
 ```
 
-2. Copie .env.example para .env e defina SESSION_SECRET. Para continuar usando SQLite local, deixe DATABASE_URL vazio.
+2. Crie seu arquivo local de ambiente a partir do modelo:
 
-3. Crie o primeiro administrador:
+**PowerShell:**
+```powershell
+Copy-Item .env.example .env
+```
+
+3. Abra o arquivo `.env` e configure:
+   - `DATABASE_URL`: connection string PostgreSQL do Supabase (Project Settings → Database → Connection string).
+   - `SESSION_SECRET`: chave aleatória longa e privada.
+   - `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD`: dados para criar o primeiro administrador; a senha deve ter pelo menos 8 caracteres.
+   - `DATABASE_SSL=true` para conexão SSL.
+
+**Atenção:** o servidor exige `DATABASE_URL`. Sem essa variável, a aplicação e o script de criação do administrador não iniciam. O arquivo `.env` é local e não deve ser enviado ao GitHub.
+
+4. Crie o primeiro administrador:
 
 ```bash
 npm run admin:create
 ```
 
-4. Inicie o servidor:
+5. Inicie o servidor:
 
 ```bash
 npm run dev
@@ -55,45 +70,71 @@ Acesse http://localhost:3000.
 
 ## Aplicação React
 
-Em outro terminal:
+Em outro terminal, instale as dependências do frontend:
 
 ```bash
 npm --prefix react-app install
+```
+
+Inicie o Vite:
+
+```bash
 npm run dev:react
 ```
 
-A aplicação React fica em http://localhost:5173 e consome a API do Express em /api/empresas. Para gerar a versão de produção:
+A vitrine React fica em http://localhost:5173 e utiliza o proxy de desenvolvimento para consumir a API Express em `/api`.
+
+Para verificar a compilação de produção:
 
 ```bash
 npm run build:react
 ```
 
-## API administrativa
+## API
+
+### Pública
+
+- `GET /api/empresas` — empresas aprovadas.
+- `GET /api/categorias` — categorias.
+- `GET /api/empresas/:id/avaliacoes` — avaliações aprovadas de uma empresa.
+- `POST /api/avaliacoes` — envia avaliação para moderação.
+
+### Administrativa
 
 Todas as rotas abaixo exigem sessão de administrador:
 
-- GET, POST /api/admin/categorias
-- PUT, DELETE /api/admin/categorias/:id
-- GET, POST /api/admin/avaliacoes
-- PUT, DELETE /api/admin/avaliacoes/:id
-- GET, POST /api/admin/perfis
-- PUT, DELETE /api/admin/perfis/:id
-- POST, DELETE /api/admin/empresa-categorias
+- `GET, POST /api/admin/categorias`
+- `PUT, DELETE /api/admin/categorias/:id`
+- `GET, POST /api/admin/avaliacoes`
+- `PUT, DELETE /api/admin/avaliacoes/:id`
+- `GET, POST /api/admin/perfis`
+- `PUT, DELETE /api/admin/perfis/:id`
+- `POST, DELETE /api/admin/empresa-categorias`
 
-A API pública disponibiliza GET /api/empresas e GET /api/categorias.
+O gerenciamento administrativo de empresas e representantes também está disponível pelas rotas web protegidas do Express.
 
-## Banco de dados
+## Banco de dados e produção
 
-Sem DATABASE_URL, o projeto utiliza database.sqlite. Para Supabase, configure DATABASE_URL com a connection string PostgreSQL do projeto e DATABASE_SSL=true quando exigido pelo provedor.
+A conexão atual é PostgreSQL, configurada por `DATABASE_URL`. O servidor não executa sincronização automática do schema; alterações estruturais devem ser feitas por migrations revisadas. A migration baseline registra o schema existente, mas não cria as tabelas.
 
-**Importante:** sequelize.sync() está mantido para desenvolvimento. Antes de produção, a equipe deve criar migrations, configurar armazenamento de sessão persistente e definir SESSION_SECRET forte. Nunca publique o arquivo .env. O armazenamento padrão de sessões em memória não é adequado para produção.
+O armazenamento padrão de sessões do Express é em memória e serve apenas para desenvolvimento/apresentação local. Antes de produção, configure um armazenamento de sessão persistente, HTTPS, segredo de sessão forte e proteção CSRF adequada.
 
 ## Regras de acesso
 
 - Visitantes consultam somente empresas aprovadas.
-- Administradores autenticados gerenciam empresas e contas administrativas.
+- Administradores autenticados gerenciam empresas, representantes, administradores e dados administrativos.
 - Representantes autenticados acessam e atualizam somente os dados vinculados à própria empresa.
-- O cadastro público não cria contas de acesso; contas de representantes são provisionadas pela administração.
+- Cadastros públicos ficam pendentes; a conta do representante só é ativada após aprovação da empresa.
+
+## Testes
+
+Execute os testes automatizados:
+
+```bash
+npm test
+```
+
+Os testes atuais cobrem os middlewares de autenticação/autorização. Eles não substituem a validação manual dos fluxos com Supabase, login, CRUDs e aplicação React.
 
 ## Estrutura
 
@@ -102,12 +143,13 @@ config/          conexão com banco
 controllers/     regras das requisições
 middlewares/     autenticação e autorização
 models/          entidades e associações Sequelize
+migrations/      histórico de alterações do schema
 routes/          rotas web e API
 scripts/         tarefas administrativas
 tests/           testes automatizados
 views/           páginas Handlebars
 public/          arquivos estáticos
-react-app/       aplicação React + UIkit
+react-app/       vitrine React + UIkit
 app.js           configuração Express
 servidor.js      inicialização
 ```
