@@ -19,85 +19,180 @@ Sistema web para cadastro, consulta e gerenciamento de empresas parceiras do Ins
 - API pública de empresas e categorias.
 - API administrativa para gerenciamento de categorias, perfis, avaliações e vínculos empresa-categoria.
 - Vitrine pública em React + Vite + UIkit para listar e filtrar empresas aprovadas, consultar avaliações e enviar avaliações para moderação.
-- Painel administrativo em React: após autenticação, lista todas as empresas cadastradas (aprovadas, pendentes e rejeitadas), com operações de cadastro, edição, aprovação e exclusão.
-- Script para criação do primeiro administrador.
+- Painel administrativo em React para consultar e gerenciar empresas cadastradas.
+- Scripts para criação de administrador, conferência e verificação do banco de dados.
 
 ## Tecnologias
 
-Node.js, Express 5, Express Handlebars, Sequelize 6, PostgreSQL/Supabase, bcrypt, express-session, dotenv, React, Vite e UIkit.
+Node.js, Express 5, Express Handlebars, Sequelize 6, PostgreSQL, Supabase, bcrypt, express-session, dotenv, React, Vite e UIkit.
 
 ## Requisitos
 
 - Node.js **22.23.4 ou superior**.
-- Banco PostgreSQL no Supabase.
-- URL de conexão PostgreSQL do projeto Supabase.
+- npm (instalado com o Node.js).
+- PostgreSQL 14 ou superior, caso opte por executar com banco local.
+- Acesso a um banco PostgreSQL compatível: local ou hospedado no Supabase.
 
-## Configuração local
+## Instalação e execução local
 
-1. Instale as dependências do servidor:
+### 1. Obter o projeto
+
+Clone o repositório e entre na pasta:
+
+```bash
+git clone https://github.com/mathzsw/novacody-sistema-empresas-parceiras-ifpe.git
+cd novacody-sistema-empresas-parceiras-ifpe
+```
+
+Para avaliar a versão da branch `desenvolvimento-web`:
+
+```bash
+git switch desenvolvimento-web
+git pull origin desenvolvimento-web
+```
+
+### 2. Instalar as dependências
+
+Na pasta principal do projeto:
 
 ```bash
 npm install
+npm --prefix react-app install
 ```
 
-2. Crie seu arquivo local de ambiente a partir do modelo:
+### 3. Configurar o banco de dados
 
-**PowerShell:**
+O sistema utiliza PostgreSQL. É possível conectar a uma instância Supabase ou a um PostgreSQL instalado no computador.
+
+#### Opção A — PostgreSQL local (para avaliação independente)
+
+1. Instale o PostgreSQL e crie um banco vazio chamado `novacody`.
+2. Obtenha com a equipe o arquivo de backup `novacody-banco.sql`. Ele deve conter a estrutura das tabelas, relacionamentos e os dados de demonstração necessários para testar o sistema.
+3. Restaure o backup no banco criado. Exemplo:
+
+```bash
+psql -U postgres -d novacody -f novacody-banco.sql
+```
+
+O comando pressupõe que o PostgreSQL esteja instalado, que o usuário `postgres` exista e que o arquivo SQL esteja no diretório atual. Ajuste o usuário, o banco ou o caminho conforme sua instalação.
+
+#### Opção B — Supabase
+
+Utilize uma connection string PostgreSQL de um projeto Supabase ao qual você tenha autorização de acesso. Ela fica em **Project Settings → Database → Connection string**.
+
+> **Importante:** o repositório não contém credenciais do Supabase nem o backup SQL. Para avaliar sem acesso ao projeto Supabase da equipe, solicite também o arquivo `novacody-banco.sql`. Não compartilhe backups que contenham dados pessoais ou informações privadas.
+
+### 4. Configurar as variáveis de ambiente
+
+Crie o arquivo `.env` a partir do modelo.
+
+**PowerShell (Windows):**
+
 ```powershell
 Copy-Item .env.example .env
 ```
 
-3. Abra o arquivo `.env` e configure:
-   - `DATABASE_URL`: connection string PostgreSQL do Supabase (Project Settings → Database → Connection string).
-   - `SESSION_SECRET`: chave aleatória longa e privada.
-   - `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD`: dados para criar o primeiro administrador; a senha deve ter pelo menos 8 caracteres.
-   - `DATABASE_SSL=true` para conexão SSL.
+**Linux/macOS:**
 
-**Atenção:** o servidor exige `DATABASE_URL`. Sem essa variável, a aplicação e o script de criação do administrador não iniciam. O arquivo `.env` é local e não deve ser enviado ao GitHub.
+```bash
+cp .env.example .env
+```
 
-4. Crie o primeiro administrador:
+Para PostgreSQL local, configure no `.env`:
+
+```env
+PORT=3000
+NODE_ENV=development
+SESSION_SECRET=gere-uma-chave-aleatoria-grande-e-mantenha-em-segredo
+DATABASE_URL=postgresql://postgres:SUA_SENHA@localhost:5432/novacody
+DATABASE_SSL=false
+ADMIN_NAME=Administrador IFPE
+ADMIN_EMAIL=admin@ifpe.edu.br
+ADMIN_PASSWORD=defina-uma-senha-com-pelo-menos-8-caracteres
+```
+
+Para Supabase, substitua `DATABASE_URL` pela connection string autorizada e configure `DATABASE_SSL=true`.
+
+- `DATABASE_URL`: endereço de conexão do PostgreSQL.
+- `DATABASE_SSL`: use `false` para PostgreSQL local sem SSL e `true` para a conexão SSL do Supabase.
+- `SESSION_SECRET`: segredo privado usado para proteger as sessões.
+- `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD`: dados utilizados pelo script de criação do administrador.
+
+**Segurança:** nunca envie o arquivo `.env`, senhas, tokens ou connection strings privadas ao GitHub ou ao Classroom. O arquivo `.env.example` contém apenas valores ilustrativos.
+
+### 5. Criar ou utilizar uma conta administrativa
+
+Se o banco restaurado ainda não possuir um administrador, crie um com:
 
 ```bash
 npm run admin:create
 ```
 
-5. Verifique se o schema do Supabase contém todas as tabelas, colunas e chaves estrangeiras esperadas:
+O script utiliza os dados `ADMIN_*` do arquivo `.env` e protege a senha com bcrypt. Se o backup já possuir uma conta administrativa, utilize as credenciais de avaliação fornecidas pela equipe; não é necessário criar outra conta.
+
+### 6. Verificar o banco de dados
 
 ```bash
 npm run db:check
 ```
 
-O comando é somente de leitura: conecta ao PostgreSQL e informa estruturas ausentes, sem criar, alterar ou excluir tabelas.
+Esse comando verifica se as tabelas, colunas e relacionamentos esperados existem. Ele não cria nem altera a estrutura do banco.
 
-6. Inicie o servidor:
+### 7. Iniciar o backend e o frontend
+
+Abra **dois terminais** na pasta principal do projeto.
+
+**Terminal 1 — Backend (Express):**
 
 ```bash
 npm run dev
 ```
 
-Acesse http://localhost:3000.
+O servidor ficará disponível em http://localhost:3000.
 
-## Aplicação React
-
-Em outro terminal, instale as dependências do frontend:
-
-```bash
-npm --prefix react-app install
-```
-
-Inicie o Vite:
+**Terminal 2 — Frontend (React + Vite):**
 
 ```bash
 npm run dev:react
 ```
 
-A vitrine React fica em http://localhost:5173 e utiliza o proxy de desenvolvimento para consumir a API Express em `/api`.
+A aplicação React ficará disponível em http://localhost:5173. Durante o desenvolvimento, o Vite encaminha as requisições iniciadas por `/api` para o backend Express na porta 3000.
 
-Para verificar a compilação de produção:
+Para acessar a aplicação, abra http://localhost:5173 no navegador.
 
-```bash
-npm run build:react
-```
+## Como testar o sistema
+
+1. Acesse a vitrine React em http://localhost:5173.
+2. Verifique se as empresas aprovadas são carregadas.
+3. Teste a busca e os filtros disponíveis.
+4. Consulte as avaliações de uma empresa e, se desejar, envie uma avaliação para moderação.
+5. Entre no painel administrativo com uma conta autorizada.
+6. Verifique a listagem e as operações de cadastro, edição, aprovação e exclusão.
+7. Confira se as alterações aparecem corretamente após atualizar a página.
+
+Faça os testes de alteração preferencialmente em um banco de demonstração, não em uma base com dados reais.
+
+## Comandos disponíveis
+
+Execute os comandos a partir da pasta principal:
+
+| Comando | Finalidade |
+|---|---|
+| `npm start` | Inicia o servidor Express. |
+| `npm run dev` | Inicia o Express em modo de desenvolvimento, reiniciando ao detectar alterações. |
+| `npm run dev:react` | Inicia o servidor de desenvolvimento do React/Vite. |
+| `npm run build:react` | Gera a versão de produção do frontend React. |
+| `npm test` | Executa os testes automatizados com o test runner do Node.js. |
+| `npm run admin:create` | Cria um administrador com os dados definidos no `.env`. |
+| `npm run db:check` | Verifica a estrutura do banco de dados. |
+| `npm run db:seed:realista` | Insere dados de demonstração em ambiente local SQLite; não deve ser usado com `DATABASE_URL` configurada. |
+
+Scripts auxiliares executados diretamente:
+
+| Comando | Finalidade |
+|---|---|
+| `node scripts/conferir-banco.js` | Exibe contagens e relacionamentos dos registros do banco conectado. |
+| `node scripts/popular-banco.js` | Cria dados fictícios de demonstração em SQLite local; bloqueia execução quando `DATABASE_URL` está configurada. |
 
 ## API
 
@@ -130,9 +225,9 @@ Todas as rotas abaixo exigem sessão de administrador:
 
 O gerenciamento administrativo de empresas e representantes também está disponível pelas rotas web protegidas do Express.
 
-## Banco de dados e produção
+## Banco de dados e observações técnicas
 
-A conexão atual é PostgreSQL, configurada por `DATABASE_URL`. O servidor não executa sincronização automática do schema; alterações estruturais devem ser feitas por migrations revisadas. A migration baseline registra o schema existente, mas não cria as tabelas.
+A conexão é realizada pelo Sequelize usando PostgreSQL e a variável `DATABASE_URL`. O servidor não executa sincronização automática do schema; alterações estruturais devem ser feitas por migrations revisadas. A migration baseline registra o schema existente, mas não cria as tabelas.
 
 O armazenamento padrão de sessões do Express é em memória e serve apenas para desenvolvimento/apresentação local. Antes de produção, configure um armazenamento de sessão persistente, HTTPS, segredo de sessão forte e proteção CSRF adequada.
 
@@ -151,9 +246,9 @@ Execute os testes automatizados:
 npm test
 ```
 
-Os testes automatizados existentes cobrem os middlewares de autenticação/autorização. Execute também `npm run db:check` para conferir o schema remoto. Esses comandos não substituem a validação manual dos fluxos de login, CRUDs e aplicação React.
+Os testes existentes cobrem os middlewares de autenticação e autorização. Execute também `npm run db:check` para conferir a estrutura do banco. Esses comandos não substituem a validação manual dos fluxos de login, CRUDs e aplicação React.
 
-## Estrutura
+## Estrutura do projeto
 
 ```text
 config/          conexão com banco
@@ -162,17 +257,17 @@ middlewares/     autenticação e autorização
 models/          entidades e associações Sequelize
 migrations/      histórico de alterações do schema
 routes/          rotas web e API
-scripts/         tarefas administrativas
+scripts/         tarefas administrativas e de demonstração
 tests/           testes automatizados
 views/           páginas Handlebars
 public/          arquivos estáticos
 react-app/       vitrine React + UIkit
 app.js           configuração Express
-servidor.js      inicialização
+servidor.js      inicialização do servidor
 ```
 
 ## Repositório
 
 [GitHub — Novacody](https://github.com/mathzsw/novacody-sistema-empresas-parceiras-ifpe)
 
-A evolução de Desenvolvimento Web está em branch separada para revisão da equipe antes da integração. Matheus e Thaís devem testar e revisar as funcionalidades em conjunto.
+A branch `desenvolvimento-web` reúne a evolução do projeto para a atividade de Desenvolvimento Web.
