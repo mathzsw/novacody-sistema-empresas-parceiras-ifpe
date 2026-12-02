@@ -92,6 +92,12 @@ npm run build:react
 
 ## API
 
+### Sessão administrativa (React)
+
+- `GET /api/auth/me` — verifica se existe sessão administrativa.
+- `POST /api/auth/login` — autentica administrador por e-mail e senha.
+- `POST /api/auth/logout` — encerra a sessão.
+
 ### Pública
 
 - `GET /api/empresas` — empresas aprovadas.
@@ -103,6 +109,8 @@ npm run build:react
 
 Todas as rotas abaixo exigem sessão de administrador:
 
+- `GET, POST /api/admin/empresas`
+- `PUT, DELETE /api/admin/empresas/:id`
 - `GET, POST /api/admin/categorias`
 - `PUT, DELETE /api/admin/categorias/:id`
 - `GET, POST /api/admin/avaliacoes`
