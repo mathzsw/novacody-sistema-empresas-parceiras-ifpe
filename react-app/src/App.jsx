@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-
+import AdminPanel from './AdminPainel';
 function CompanyCard({ empresa }) {
   const [aberta, setAberta] = useState(false);
   const [avaliacoes, setAvaliacoes] = useState([]);
@@ -9,6 +9,7 @@ function CompanyCard({ empresa }) {
   const [comentario, setComentario] = useState('');
   const [mensagem, setMensagem] = useState('');
   const [erro, setErro] = useState('');
+
 
   useEffect(() => {
     if (!aberta) return;
@@ -94,19 +95,28 @@ export default function App() {
   const [tipo, setTipo] = useState('');
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
+  const [modoAdmin, setModoAdmin] = useState(false);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/empresas', { signal: controller.signal })
+  function carregarEmpresas(signal) {
+    setCarregando(true);
+    fetch('/api/empresas', signal ? { signal } : undefined)
       .then((resposta) => {
         if (!resposta.ok) throw new Error('Não foi possível carregar as empresas.');
         return resposta.json();
       })
-      .then((resultado) => setEmpresas(resultado.dados || []))
+      .then((resultado) => {
+        setEmpresas(resultado.dados || []);
+        setErro('');
+      })
       .catch((falha) => {
         if (falha.name !== 'AbortError') setErro(falha.message);
       })
       .finally(() => setCarregando(false));
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+    carregarEmpresas(controller.signal);
     return () => controller.abort();
   }, []);
 
@@ -118,22 +128,77 @@ export default function App() {
   }), [empresas, busca, tipo]);
 
   return (
-    <main className="uk-container uk-container-large app-shell">
+    <main id="conteudo-principal" className="uk-container uk-container-large app-shell">
       <header className="topbar">
-        <div><span className="eyebrow">IFPE · Jaboatão</span><h1>Novacody</h1><p>Empresas parceiras e oportunidades</p></div>
-        <a className="uk-button uk-button-default" href="http://localhost:3000">Sistema principal</a>
+        <div>
+          <span className="eyebrow">IFPE · Jaboatão</span>
+          <h1>Novacody</h1>
+          <p>Empresas parceiras e oportunidades</p>
+        </div>
+        <nav aria-label="Navegação principal" className="uk-flex uk-flex-middle uk-grid-small">
+          <button
+            type="button"
+            className="uk-button uk-button-primary"
+            onClick={() => setModoAdmin(!modoAdmin)}
+            aria-pressed={modoAdmin}
+          >
+            {modoAdmin ? 'Voltar para Vitrine' : 'Área Administrativa (CRUD)'}
+          </button>
+          <a className="uk-button uk-button-default" href="http://localhost:3000">
+            Sistema principal
+          </a>
+        </nav>
       </header>
-      <section className="toolbar uk-card uk-card-default uk-card-body">
-        <div><label className="uk-form-label" htmlFor="busca">Buscar empresa</label><input id="busca" className="uk-input" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome, e-mail ou endereço" /></div>
-        <div><label className="uk-form-label" htmlFor="tipo">Tipo de parceria</label><select id="tipo" className="uk-select" value={tipo} onChange={(e) => setTipo(e.target.value)}><option value="">Todas as modalidades</option><option>Estágio</option><option>Emprego</option><option>Projeto de Extensão</option></select></div>
-        <span className="result-count">{filtradas.length} empresa(s)</span>
-      </section>
-      {carregando && <p className="state-message">Carregando empresas...</p>}
-      {erro && <div className="uk-alert-danger" role="alert">{erro}</div>}
-      {!carregando && !erro && filtradas.length === 0 && <p className="state-message">Nenhuma empresa encontrada.</p>}
-      <section className="company-grid">
-        {filtradas.map((empresa) => <CompanyCard empresa={empresa} key={empresa.id} />)}
-      </section>
+
+      {modoAdmin ? (
+        <AdminPanel aoAtualizarDadosPublicos={() => carregarEmpresas()} />
+      ) : (
+        <>
+          <section className="toolbar uk-card uk-card-default uk-card-body" aria-label="Filtros de empresas">
+            <div>
+              <label className="uk-form-label" htmlFor="busca">Buscar empresa</label>
+              <input
+                id="busca"
+                className="uk-input"
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+                placeholder="Nome, e-mail ou endereço"
+              />
+            </div>
+            <div>
+              <label className="uk-form-label" htmlFor="tipo">Tipo de parceria</label>
+              <select
+                id="tipo"
+                className="uk-select"
+                value={tipo}
+                onChange={(e) => setTipo(e.target.value)}
+              >
+                <option value="">Todas as modalidades</option>
+                <option>Estágio</option>
+                <option>Emprego</option>
+                <option>Projeto de Extensão</option>
+              </select>
+            </div>
+            <span className="result-count" aria-live="polite">
+              {filtradas.length} empresa(s)
+            </span>
+          </section>
+
+          {carregando && (
+            <p className="state-message" role="status" aria-live="polite">
+              Carregando empresas...
+            </p>
+          )}
+          {erro && <div className="uk-alert-danger uk-padding-small" role="alert">{erro}</div>}
+          {!carregando && !erro && filtradas.length === 0 && (
+            <p className="state-message" role="status">Nenhuma empresa encontrada.</p>
+          )}
+
+          <section className="company-grid" aria-label="Lista de empresas parceiras">
+            {filtradas.map((empresa) => <CompanyCard empresa={empresa} key={empresa.id} />)}
+          </section>
+        </>
+      )}
     </main>
   );
 }
