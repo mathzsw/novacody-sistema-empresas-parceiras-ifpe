@@ -197,4 +197,112 @@ router.delete('/admin/empresa-categorias', async (req, res, next) => {
   } catch (erro) { next(erro); }
 });
 
+
+
+const bcrypt = require('bcrypt');
+const { Admin } = require('../models');
+
+
+router.get('/auth/me', (req, res) => {
+  if (req.session && req.session.usuario && req.session.usuario.tipo === 'admin') {
+    return res.json({ autenticado: true, usuario: req.session.usuario });
+  }
+  return res.json({ autenticado: false });
+});
+
+
+router.post('/auth/login', async (req, res, next) => {
+  try {
+  const email = String(req.body.email || '').trim().toLowerCase();
+const senha = String(req.body.senha || '');
+
+const admin = await Admin.findOne({ where: { email } });
+const hashSalvo = admin ? (admin.senha_hash || admin.senhaHash || admin.senha) : null;
+
+if (!admin || !hashSalvo || !(await bcrypt.compare(senha, hashSalvo))) {
+  return res.status(401).json({ erro: 'E-mail ou senha inválidos.' });
+}
+
+req.session.usuario = { id: admin.id, nome: admin.nome, email: admin.email, tipo: 'admin' };
+return res.json({ autenticado: true, usuario: req.session.usuario });
+  } catch (erro) { next(erro); }
+});
+
+
+router.post('/auth/logout', (req, res) => {
+  req.session.destroy(() => {
+    res.clearCookie('novacody.sid');
+    res.json({ ok: true });
+  });
+});
+
+
+router.get('/admin/empresas', exigirAdmin, async (req, res, next) => {
+  try {
+    const empresas = await Empresa.findAll({
+      include: [{ model: Categoria, as: 'categorias', attributes: ['id', 'nome'] }],
+      order: [['createdAt', 'DESC']]
+    });
+    res.json({ dados: empresas });
+  } catch (err) {
+    next(err);
+  }
+});
+
+
+router.post('/admin/empresas', exigirAdmin, async (req, res, next) => {
+  try {
+    const { nome, cnpj, email, telefone, endereco, tipo_parceria, status } = req.body;
+    if (!nome || !email) {
+      return res.status(400).json({ erro: 'Nome e e-mail são obrigatórios.' });
+    }
+    const empresa = await Empresa.create({
+      nome: String(nome).trim(),
+      cnpj: cnpj ? String(cnpj).trim() : null,
+      email: String(email).trim(),
+      telefone: telefone ? String(telefone).trim() : null,
+      endereco: endereco ? String(endereco).trim() : null,
+      tipo_parceria: tipo_parceria || 'Estágio',
+      status: status || 'aprovada'
+    });
+    res.status(201).json({ dados: empresa });
+  } catch (err) {
+    next(err);
+  }
+});
+
+
+router.put('/admin/empresas/:id', exigirAdmin, async (req, res, next) => {
+  try {
+    const empresa = await Empresa.findByPk(req.params.id);
+    if (!empresa) return res.status(404).json({ erro: 'Empresa não encontrada.' });
+
+    const { nome, cnpj, email, telefone, endereco, tipo_parceria, status } = req.body;
+    await empresa.update({
+      nome: nome ?? empresa.nome,
+      cnpj: cnpj ?? empresa.cnpj,
+      email: email ?? empresa.email,
+      telefone: telefone ?? empresa.telefone,
+      endereco: endereco ?? empresa.endereco,
+      tipo_parceria: tipo_parceria ?? empresa.tipo_parceria,
+      status: status ?? empresa.status
+    });
+    res.json({ dados: empresa });
+  } catch (err) {
+    next(err);
+  }
+});
+
+
+router.delete('/admin/empresas/:id', exigirAdmin, async (req, res, next) => {
+  try {
+    const empresa = await Empresa.findByPk(req.params.id);
+    if (!empresa) return res.status(404).json({ erro: 'Empresa não encontrada.' });
+    await empresa.destroy();
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;
