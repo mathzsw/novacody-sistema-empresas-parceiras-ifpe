@@ -60,7 +60,15 @@ Copy-Item .env.example .env
 npm run admin:create
 ```
 
-5. Inicie o servidor:
+5. Verifique se o schema do Supabase contém todas as tabelas, colunas e chaves estrangeiras esperadas:
+
+```bash
+npm run db:check
+```
+
+O comando é somente de leitura: conecta ao PostgreSQL e informa estruturas ausentes, sem criar, alterar ou excluir tabelas.
+
+6. Inicie o servidor:
 
 ```bash
 npm run dev
@@ -142,7 +150,7 @@ Execute os testes automatizados:
 npm test
 ```
 
-Os testes atuais cobrem os middlewares de autenticação/autorização. Eles não substituem a validação manual dos fluxos com Supabase, login, CRUDs e aplicação React.
+Os testes automatizados existentes cobrem os middlewares de autenticação/autorização. Execute também `npm run db:check` para conferir o schema remoto. Esses comandos não substituem a validação manual dos fluxos de login, CRUDs e aplicação React.
 
 ## Estrutura
 
