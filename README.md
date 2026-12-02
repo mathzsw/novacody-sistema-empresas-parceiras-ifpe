@@ -18,7 +18,8 @@ Sistema web para cadastro, consulta e gerenciamento de empresas parceiras do Ins
 - Associações 1:1, 1:N e N:N.
 - API pública de empresas e categorias.
 - API administrativa para gerenciamento de categorias, perfis, avaliações e vínculos empresa-categoria.
-- Vitrine React com Vite e UIkit para listar e filtrar empresas aprovadas, consultar avaliações e enviar avaliações para moderação.
+- Vitrine pública em React + Vite + UIkit para listar e filtrar empresas aprovadas, consultar avaliações e enviar avaliações para moderação.
+- Painel administrativo em React: após autenticação, lista todas as empresas cadastradas (aprovadas, pendentes e rejeitadas), com operações de cadastro, edição, aprovação e exclusão.
 - Script para criação do primeiro administrador.
 
 ## Tecnologias
