@@ -53,11 +53,11 @@ git pull origin desenvolvimento-web
 
 ### 2. Instalar as dependências
 
-Na pasta principal do projeto:
+Na pasta principal do projeto, use `npm ci` para instalar exatamente as versões registradas no `package-lock.json` (tanto na raiz quanto em `react-app/`):
 
 ```bash
-npm install
-npm --prefix react-app install
+npm ci
+npm --prefix react-app ci
 ```
 
 ### 3. Configurar o banco de dados
