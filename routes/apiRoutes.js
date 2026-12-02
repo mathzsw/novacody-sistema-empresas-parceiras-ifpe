@@ -218,14 +218,14 @@ router.get('/admin/avaliacoes', async (req, res, next) => {
 router.post('/admin/avaliacoes', async (req, res, next) => {
   try {
     const empresa = await Empresa.findByPk(req.body.empresaId);
+    const autor = String(req.body.autor || '').trim();
+    const nota = Number(req.body.nota);
+    const comentario = String(req.body.comentario || '').trim();
     if (!empresa) return res.status(400).json({ erro: 'Empresa inválida.' });
-    const avaliacao = await Avaliacao.create({
-      empresaId: empresa.id,
-      autor: String(req.body.autor || '').trim(),
-      nota: Number(req.body.nota),
-      comentario: String(req.body.comentario || '').trim(),
-      status: 'pendente'
-    });
+    if (autor.length < 2 || autor.length > 120) return res.status(400).json({ erro: 'O autor deve ter entre 2 e 120 caracteres.' });
+    if (!Number.isInteger(nota) || nota < 1 || nota > 5) return res.status(400).json({ erro: 'A nota deve ser um número inteiro de 1 a 5.' });
+    if (comentario.length < 5 || comentario.length > 2000) return res.status(400).json({ erro: 'O comentário deve ter entre 5 e 2.000 caracteres.' });
+    const avaliacao = await Avaliacao.create({ empresaId: empresa.id, autor, nota, comentario, status: 'pendente' });
     res.status(201).json({ dados: avaliacao });
   } catch (erro) { next(erro); }
 });
@@ -234,15 +234,14 @@ router.put('/admin/avaliacoes/:id', async (req, res, next) => {
     const avaliacao = await Avaliacao.findByPk(req.params.id);
     if (!avaliacao) return res.status(404).json({ erro: 'Avaliação não encontrada.' });
     const status = req.body.status ?? avaliacao.status;
-    if (!['pendente', 'aprovada', 'rejeitada'].includes(status)) {
-      return res.status(400).json({ erro: 'Status de avaliação inválido.' });
-    }
-    await avaliacao.update({
-      autor: req.body.autor ?? avaliacao.autor,
-      nota: req.body.nota == null ? avaliacao.nota : Number(req.body.nota),
-      comentario: req.body.comentario ?? avaliacao.comentario,
-      status
-    });
+    const autor = String(req.body.autor ?? avaliacao.autor).trim();
+    const nota = req.body.nota == null ? avaliacao.nota : Number(req.body.nota);
+    const comentario = String(req.body.comentario ?? avaliacao.comentario).trim();
+    if (!['pendente', 'aprovada', 'rejeitada'].includes(status)) return res.status(400).json({ erro: 'Status de avaliação inválido.' });
+    if (autor.length < 2 || autor.length > 120) return res.status(400).json({ erro: 'O autor deve ter entre 2 e 120 caracteres.' });
+    if (!Number.isInteger(nota) || nota < 1 || nota > 5) return res.status(400).json({ erro: 'A nota deve ser um número inteiro de 1 a 5.' });
+    if (comentario.length < 5 || comentario.length > 2000) return res.status(400).json({ erro: 'O comentário deve ter entre 5 e 2.000 caracteres.' });
+    await avaliacao.update({ autor, nota, comentario, status });
     res.json({ dados: avaliacao });
   } catch (erro) { next(erro); }
 });
@@ -263,10 +262,17 @@ router.get('/admin/perfis', async (req, res, next) => {
 router.post('/admin/perfis', async (req, res, next) => {
   try {
     const empresa = await Empresa.findByPk(req.body.empresaId);
+    const descricao = String(req.body.descricao || '').trim();
+    const logotipo = String(req.body.logotipo || '').trim();
+    const horario_funcionamento = String(req.body.horario_funcionamento || '').trim();
     if (!empresa) return res.status(400).json({ erro: 'Empresa inválida.' });
+    if (descricao.length > 5000 || logotipo.length > 255 || horario_funcionamento.length > 160) {
+      return res.status(400).json({ erro: 'Confira os limites dos campos do perfil.' });
+    }
+    if (logotipo && !/^https?:\/\//i.test(logotipo)) return res.status(400).json({ erro: 'O logotipo deve ser uma URL HTTP ou HTTPS.' });
     const [perfil, criado] = await PerfilEmpresa.findOrCreate({
       where: { empresaId: empresa.id },
-      defaults: { descricao: req.body.descricao || null, logotipo: req.body.logotipo || null, horario_funcionamento: req.body.horario_funcionamento || null }
+      defaults: { descricao: descricao || null, logotipo: logotipo || null, horario_funcionamento: horario_funcionamento || null }
     });
     if (!criado) return res.status(409).json({ erro: 'A empresa já possui um perfil.' });
     res.status(201).json({ dados: perfil });
@@ -276,11 +282,14 @@ router.put('/admin/perfis/:id', async (req, res, next) => {
   try {
     const perfil = await PerfilEmpresa.findByPk(req.params.id);
     if (!perfil) return res.status(404).json({ erro: 'Perfil não encontrado.' });
-    await perfil.update({
-      descricao: req.body.descricao ?? perfil.descricao,
-      logotipo: req.body.logotipo ?? perfil.logotipo,
-      horario_funcionamento: req.body.horario_funcionamento ?? perfil.horario_funcionamento
-    });
+    const descricao = String(req.body.descricao ?? perfil.descricao ?? '').trim();
+    const logotipo = String(req.body.logotipo ?? perfil.logotipo ?? '').trim();
+    const horario_funcionamento = String(req.body.horario_funcionamento ?? perfil.horario_funcionamento ?? '').trim();
+    if (descricao.length > 5000 || logotipo.length > 255 || horario_funcionamento.length > 160) {
+      return res.status(400).json({ erro: 'Confira os limites dos campos do perfil.' });
+    }
+    if (logotipo && !/^https?:\/\//i.test(logotipo)) return res.status(400).json({ erro: 'O logotipo deve ser uma URL HTTP ou HTTPS.' });
+    await perfil.update({ descricao: descricao || null, logotipo: logotipo || null, horario_funcionamento: horario_funcionamento || null });
     res.json({ dados: perfil });
   } catch (erro) { next(erro); }
 });
