@@ -225,3 +225,74 @@ h1 { margin: 34px 0 12px; font-size: clamp(2rem, 5vw, 3.25rem); }
   .form-box, .info-box, .empresa-card, .empresa-card-admin { padding: 20px; }
   .login-card, .login-box { width: min(92%, 520px); padding: 25px; }
 }
+
+
+/* Ajustes visuais da vitrine e avaliações */
+.uk-button {
+  min-height: 42px;
+  padding: 0 20px;
+  border-radius: 24px;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+  text-transform: none;
+  transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+.uk-button-primary {
+  border: 1px solid var(--ifpe-green);
+  background: var(--ifpe-green);
+  color: #fff;
+}
+.uk-button-primary:hover, .uk-button-primary:focus {
+  border-color: var(--ifpe-green-dark);
+  background: var(--ifpe-green-dark);
+  color: #fff;
+}
+.uk-button-default {
+  border: 1px solid #b8c9bf;
+  background: #fff;
+  color: var(--ifpe-green-dark);
+}
+.uk-button-default:hover, .uk-button-default:focus {
+  border-color: var(--ifpe-green);
+  background: #edf5f0;
+  color: var(--ifpe-green-dark);
+}
+.uk-input, .uk-select, .uk-textarea {
+  min-height: 44px;
+  border: 1px solid #c9d5ce;
+  border-radius: 11px;
+  background: #fff;
+  color: #222;
+  font-family: 'Poppins', sans-serif;
+}
+.uk-input:focus, .uk-select:focus, .uk-textarea:focus {
+  border-color: var(--ifpe-green);
+  box-shadow: 0 0 0 2px rgba(0,107,63,.1);
+}
+.empresas-grid { gap: 24px; }
+.empresa-card { padding: 28px; }
+.empresa-card > p { margin-bottom: 12px; }
+.review-toggle { margin-top: 12px; }
+.review-area {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e9e4;
+}
+.review-area h3 { margin: 16px 0 10px; font-size: 1.08rem; }
+.review-area label { display: block; margin: 12px 0 6px; font-weight: 500; }
+.review-area input, .review-area select, .review-area textarea { width: 100%; }
+.review-area button[type="submit"] { margin-top: 16px; }
+.review-list { display: grid; gap: 10px; }
+.review-item {
+  padding: 14px 16px;
+  border: 1px solid #e1e9e4;
+  border-radius: 12px;
+  background: #f8fbf9;
+}
+.review-item p { margin: 6px 0 0; }
+.review-feedback { margin: 12px 0 0; color: var(--ifpe-green-dark); }
+@media (max-width: 760px) {
+  .empresas-grid { gap: 16px; }
+  .empresa-card { padding: 20px; }
+  .review-area { margin-top: 18px; }
+}
