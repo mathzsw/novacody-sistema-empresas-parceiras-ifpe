@@ -7,6 +7,10 @@ async function listarPublicas(req, res, next) {
   try {
     const busca = String(req.query.busca || '').trim();
     const tipo = String(req.query.tipo || '').trim();
+    const categoriaParam = String(req.query.categoria || '').trim();
+    const categoriaId = /^\\d+$/.test(categoriaParam) && Number.isSafeInteger(Number(categoriaParam)) && Number(categoriaParam) > 0
+      ? Number(categoriaParam)
+      : null;
     const where = { status_empresa: 'aprovada' };
     if (busca) {
       where[Op.or] = ['nome', 'cnpj', 'email', 'contato'].map((campo) => ({
@@ -14,8 +18,36 @@ async function listarPublicas(req, res, next) {
       }));
     }
     if (tipo) where.tipo_parceria = tipo;
-    const empresas = await Empresa.findAll({ where, order: [['nome', 'ASC']] });
-    res.render('index', { empresas, busca, tipo });
+
+    const consulta = {
+      where,
+      order: [['nome', 'ASC']]
+    };
+    if (categoriaId) {
+      consulta.include = [{
+        model: Categoria,
+        as: 'categorias',
+        attributes: [],
+        through: { attributes: [] },
+        where: { id: categoriaId },
+        required: true
+      }];
+    }
+
+    const [empresas, categorias] = await Promise.all([
+      Empresa.findAll(consulta),
+      Categoria.findAll({ order: [['nome', 'ASC']] })
+    ]);
+    res.render('index', {
+      empresas,
+      busca,
+      tipo,
+      categoria: categoriaId ? String(categoriaId) : '',
+      categorias: categorias.map((item) => ({
+        ...item.get({ plain: true }),
+        selecionada: categoriaId === Number(item.id)
+      }))
+    });
   } catch (erro) { next(erro); }
 }
 
