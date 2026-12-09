@@ -1,7 +1,7 @@
 const { Op } = require('sequelize');
 const bcrypt = require('bcrypt');
 const sequelize = require('../config/bd');
-const { Empresa, Usuario } = require('../models');
+const { Empresa, Usuario, Categoria } = require('../models');
 
 async function listarPublicas(req, res, next) {
   try {
@@ -69,23 +69,50 @@ async function listarAprovadas(req, res, next) {
   } catch (erro) { next(erro); }
 }
 
-function formularioAdmin(req, res) { res.render('cadastroempresaadmin'); }
+async function formularioAdmin(req, res, next) {
+  try {
+    res.render('cadastroempresaadmin', { categorias: await listarCategoriasFormulario() });
+  } catch (erro) { next(erro); }
+}
 
 async function criarPeloAdmin(req, res, next) {
   try {
+    const idsCategoria = lerIdsCategoria(req.body.categorias);
+    const categoriasFormulario = await listarCategoriasFormulario(idsCategoria || []);
+    if (idsCategoria === null) {
+      return res.status(400).render('cadastroempresaadmin', {
+        categorias: categoriasFormulario,
+        erro: 'Selecione categorias válidas.'
+      });
+    }
+    const categoriasSelecionadas = await Categoria.findAll({ where: { id: { [Op.in]: idsCategoria } } });
+    if (categoriasSelecionadas.length !== idsCategoria.length) {
+      return res.status(400).render('cadastroempresaadmin', {
+        categorias: categoriasFormulario,
+        erro: 'Uma das categorias selecionadas não existe mais. Atualize a página e tente novamente.'
+      });
+    }
+
     const representante = dadosRepresentante(req.body);
     const informouRepresentante = Boolean(representante.nome || representante.email || representante.senha);
     if (informouRepresentante && (!representante.nome || !representante.email || representante.senha.length < 8)) {
       return res.status(400).render('cadastroempresaadmin', {
+        categorias: categoriasFormulario,
         erro: 'Para cadastrar o representante, informe nome, e-mail e senha com pelo menos 8 caracteres.'
       });
     }
     if (informouRepresentante && await Usuario.findOne({ where: { email: representante.email } })) {
-      return res.status(400).render('cadastroempresaadmin', { erro: 'Este e-mail já está cadastrado como representante.' });
+      return res.status(400).render('cadastroempresaadmin', {
+        categorias: categoriasFormulario,
+        erro: 'Este e-mail já está cadastrado como representante.'
+      });
     }
 
     await sequelize.transaction(async (transaction) => {
       const empresa = await Empresa.create({ ...dadosEmpresa(req.body), status_empresa: 'aprovada' }, { transaction });
+      if (categoriasSelecionadas.length) {
+        await empresa.setCategorias(categoriasSelecionadas, { transaction });
+      }
       if (informouRepresentante) {
         await Usuario.create({
           nome: representante.nome,
@@ -100,29 +127,22 @@ async function criarPeloAdmin(req, res, next) {
   } catch (erro) { next(erro); }
 }
 
-
 async function formularioEdicao(req, res, next) {
   try {
     const empresa = await Empresa.findByPk(req.params.id);
-
-    if (!empresa) {
-      return res.status(404).render('erros/404');
-    }
+    if (!empresa) return res.status(404).render('erros/404');
 
     const representante = await Usuario.findOne({
       where: { empresaId: empresa.id },
       attributes: ['id', 'nome', 'email', 'ativo']
     });
-
+    const categoriasAtuais = await empresa.getCategorias({ attributes: ['id'] });
     return res.render('editarempresa', {
       empresa: empresa.get({ plain: true }),
-      representante: representante
-        ? representante.get({ plain: true })
-        : null
+      representante: representante ? representante.get({ plain: true }) : null,
+      categorias: await listarCategoriasFormulario(categoriasAtuais.map((categoria) => categoria.id))
     });
-  } catch (erro) {
-    next(erro);
-  }
+  } catch (erro) { next(erro); }
 }
 
 async function atualizar(req, res, next) {
@@ -130,18 +150,39 @@ async function atualizar(req, res, next) {
     const empresa = await Empresa.findByPk(req.params.id);
     if (!empresa) return res.status(404).render('erros/404');
 
+    const idsCategoria = lerIdsCategoria(req.body.categorias);
+    const categoriasFormulario = await listarCategoriasFormulario(idsCategoria || []);
     const representante = dadosRepresentante(req.body);
-    const informouRepresentante = Boolean(representante.nome || representante.email || representante.senha);
     const atual = await Usuario.findOne({
       where: { empresaId: empresa.id },
       attributes: ['id', 'nome', 'email', 'ativo']
     });
 
+    const dadosEdicao = {
+      empresa: empresa.get({ plain: true }),
+      representante: atual ? atual.get({ plain: true }) : null,
+      categorias: categoriasFormulario
+    };
+
+    if (idsCategoria === null) {
+      return res.status(400).render('editarempresa', {
+        ...dadosEdicao,
+        erro: 'Selecione categorias válidas.'
+      });
+    }
+    const categoriasSelecionadas = await Categoria.findAll({ where: { id: { [Op.in]: idsCategoria } } });
+    if (categoriasSelecionadas.length !== idsCategoria.length) {
+      return res.status(400).render('editarempresa', {
+        ...dadosEdicao,
+        erro: 'Uma das categorias selecionadas não existe mais. Atualize a página e tente novamente.'
+      });
+    }
+
+    const informouRepresentante = Boolean(representante.nome || representante.email || representante.senha);
     if (informouRepresentante) {
       if (!representante.nome || !representante.email || (!atual && representante.senha.length < 8) || (representante.senha && representante.senha.length < 8)) {
         return res.status(400).render('editarempresa', {
-          empresa: empresa.get({ plain: true }),
-          representante: atual ? atual.get({ plain: true }) : null,
+          ...dadosEdicao,
           erro: 'Informe nome e e-mail do representante. Para novo acesso, a senha deve ter pelo menos 8 caracteres.'
         });
       }
@@ -154,8 +195,7 @@ async function atualizar(req, res, next) {
       });
       if (duplicado) {
         return res.status(400).render('editarempresa', {
-          empresa: empresa.get({ plain: true }),
-          representante: atual ? atual.get({ plain: true }) : null,
+          ...dadosEdicao,
           erro: 'Este e-mail já está sendo utilizado por outro representante.'
         });
       }
@@ -163,6 +203,7 @@ async function atualizar(req, res, next) {
 
     await sequelize.transaction(async (transaction) => {
       await empresa.update(dadosEmpresa(req.body), { transaction });
+      await empresa.setCategorias(categoriasSelecionadas, { transaction });
       if (informouRepresentante) {
         const dados = { nome: representante.nome, email: representante.email };
         if (representante.senha) dados.senha = await bcrypt.hash(representante.senha, 12);
@@ -203,6 +244,26 @@ async function excluir(req, res, next) {
     await empresa.destroy();
     res.redirect(destino);
   } catch (erro) { next(erro); }
+}
+
+function lerIdsCategoria(valor) {
+  if (valor == null || valor === '') return [];
+  const valores = Array.isArray(valor) ? valor : [valor];
+  const ids = valores.map((item) => {
+    const texto = String(item);
+    return /^\\d+$/.test(texto) ? Number(texto) : NaN;
+  });
+  if (ids.some((id) => !Number.isSafeInteger(id) || id <= 0)) return null;
+  return [...new Set(ids)];
+}
+
+async function listarCategoriasFormulario(idsSelecionados = []) {
+  const selecionados = new Set(idsSelecionados.map(Number));
+  const categorias = await Categoria.findAll({ order: [['nome', 'ASC']] });
+  return categorias.map((categoria) => ({
+    ...categoria.get({ plain: true }),
+    selecionada: selecionados.has(Number(categoria.id))
+  }));
 }
 
 function dadosRepresentante(body) {
