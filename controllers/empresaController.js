@@ -8,7 +8,7 @@ async function listarPublicas(req, res, next) {
     const busca = String(req.query.busca || '').trim();
     const tipo = String(req.query.tipo || '').trim();
     const categoriaParam = String(req.query.categoria || '').trim();
-    const categoriaId = /^\\d+$/.test(categoriaParam) && Number.isSafeInteger(Number(categoriaParam)) && Number(categoriaParam) > 0
+    const categoriaId = /^\d+$/.test(categoriaParam) && Number.isSafeInteger(Number(categoriaParam)) && Number(categoriaParam) > 0
       ? Number(categoriaParam)
       : null;
     const where = { status_empresa: 'aprovada' };
