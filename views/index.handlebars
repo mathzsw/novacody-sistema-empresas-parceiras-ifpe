@@ -30,9 +30,16 @@
         <input class="uk-input" id="campo-busca" type="search" name="busca" autocomplete="off" value="{{busca}}" placeholder="Buscar por nome, CNPJ ou e-mail...">
       </div>
       <div class="filtro-area">
+        <label for="filtro-categoria" class="visually-hidden">Filtrar por categoria</label>
+        <select class="uk-select" name="categoria" id="filtro-categoria">
+          <option value="">Todas as categorias</option>
+          {{#each categorias}}
+            <option value="{{id}}" {{#if selecionada}}selected{{/if}}>{{nome}}</option>
+          {{/each}}
+        </select>
         <label for="filtro-tipo" class="visually-hidden">Filtrar por tipo de parceria</label>
         <select class="uk-select" name="tipo" id="filtro-tipo">
-          <option value="">Todas</option>
+          <option value="">Todos os tipos</option>
           <option value="Estágio" {{#if (eq tipo "Estágio")}}selected{{/if}}>Estágio</option>
           <option value="Emprego" {{#if (eq tipo "Emprego")}}selected{{/if}}>Emprego</option>
           <option value="Projeto de Extensão" {{#if (eq tipo "Projeto de Extensão")}}selected{{/if}}>Projeto de Extensão</option>
