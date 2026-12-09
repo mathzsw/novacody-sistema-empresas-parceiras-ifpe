@@ -9,7 +9,7 @@
 </head>
 <body>
   <main class="form-container">
-    <a href="/area-admin" class="voltaradm">← Voltar</a>
+    <a href="/area-admin/pendentes" class="voltaradm">← Voltar ao painel administrativo</a>
     <div class="form-box">
       <h1>Cadastro de Empresa Parceira</h1>
       <p>Preencha os dados da empresa para parceria com o IFPE.</p>
@@ -40,6 +40,17 @@
         </div>
         <label for="campo-Observacoes">Observações</label>
         <textarea name="observacoes" id="campo-Observacoes"></textarea>
+
+        <h2>Categorias</h2>
+        <label for="categorias">Selecione uma ou mais categorias</label>
+        <select id="categorias" name="categorias" multiple size="5">
+          {{#each categorias}}
+            <option value="{{id}}" {{#if selecionada}}selected{{/if}}>{{nome}}</option>
+          {{else}}
+            <option disabled>Nenhuma categoria cadastrada</option>
+          {{/each}}
+        </select>
+        <p class="contador-admin">Para selecionar mais de uma, segure Ctrl (Windows) ou Command (Mac) enquanto clica.</p>
 
         <h2>Conta do representante (opcional)</h2>
         <p>Se preencher estes campos, a conta será criada e vinculada automaticamente à empresa.</p>
