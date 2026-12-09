@@ -69,7 +69,7 @@ As associações Sequelize estão centralizadas em `models/index.js`.
 ### 4. `usuario` — representantes das empresas
 
 **Model:** `models/usuario.js`  
-**Uso no código:** `controllers/authController.js`, `controllers/usuarioController.js`, `controllers/empresaController.js`, `middlewares/autenticacao.js) e `routes/representanteRoutes.js`.
+**Uso no código:** `controllers/authController.js`, `controllers/usuarioController.js`, `controllers/empresaController.js`, `middlewares/autenticacao.js` e `routes/representanteRoutes.js`.
 
 | Coluna | Tipo PostgreSQL | Obrigatória | Finalidade |
 |---|---|---:|---|
@@ -129,7 +129,7 @@ As associações Sequelize estão centralizadas em `models/index.js`.
 ### 8. `empresa_categoria` — vínculo entre empresas e categorias
 
 **Model:** `models/empresaCategoria.js`  
-**Associações:** `models/index.js).  
+**Associações:** `models/index.js`.  
 **Uso no código:** endpoints de vínculo em `routes/apiRoutes.js`.
 
 | Coluna | Tipo PostgreSQL | Obrigatória | Finalidade |
