@@ -1,17 +1,39 @@
 # Novacody — Sistema de Empresas Parceiras
 
-Sistema acadêmico desenvolvido no IFPE para cadastro, consulta e gerenciamento de empresas parceiras.
+O **Novacody** é um sistema acadêmico desenvolvido no IFPE para aproximar a instituição das empresas parceiras. A plataforma permite consultar empresas cadastradas, conhecer suas informações e gerenciar os dados e interações relacionados a essas parcerias.
 
-## Tecnologias
+## Tecnologias utilizadas
 
-- **Backend:** Node.js e Express
-- **Frontend:** React, Vite e UIkit
-- **Banco de dados:** PostgreSQL e Sequelize
-- **Autenticação:** sessões e bcrypt
+| Parte | Tecnologias |
+|---|---|
+| Backend | Node.js e Express |
+| Frontend | React, Vite e UIkit |
+| Páginas administrativas | Handlebars |
+| Banco de dados | PostgreSQL (Supabase) |
+| ORM | Sequelize |
+| Autenticação | Express Session e bcrypt |
 
-## Instalação
+## Funcionalidades
 
-Clone o repositório e acesse a branch utilizada na atividade:
+- Consulta pública de empresas aprovadas.
+- Busca e filtragem das empresas cadastradas.
+- Visualização de informações e serviços das empresas.
+- Envio de avaliações, com fluxo de moderação.
+- Cadastro e gerenciamento de empresas parceiras.
+- Aprovação, rejeição e edição de cadastros.
+- Acesso de administradores e representantes, com permissões diferentes.
+- Gerenciamento de categorias no painel administrativo.
+- Gerenciamento de perfis, serviços e avaliações.
+
+## Como executar o projeto
+
+### 1. Pré-requisitos
+
+- Node.js na versão **22.23.4 ou superior**.
+- npm.
+- Acesso a um banco PostgreSQL compatível com o projeto.
+
+### 2. Clonar o repositório
 
 ```bash
 git clone https://github.com/mathzsw/novacody-sistema-empresas-parceiras-ifpe.git
@@ -20,16 +42,18 @@ git switch desenvolvimento-web
 git pull origin desenvolvimento-web
 ```
 
-Instale as dependências:
+### 3. Instalar as dependências
+
+Na pasta principal do projeto:
 
 ```bash
 npm ci
 npm --prefix react-app ci
 ```
 
-## Configuração
+### 4. Configurar as variáveis de ambiente
 
-Crie seu arquivo local de ambiente a partir do modelo:
+Crie um arquivo `.env` na raiz, usando o modelo disponibilizado:
 
 **Windows (PowerShell):**
 ```powershell
@@ -41,70 +65,98 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Configure no `.env`:
+Preencha as variáveis necessárias:
 
-- `DATABASE_URL`: connection string PostgreSQL do projeto Supabase, disponibilizada à pessoa avaliadora por canal autorizado.
-- `DATABASE_SSL=true`: conexão SSL do Supabase.
-- `SESSION_SECRET`: segredo aleatório e privado para as sessões.
-- `ADMIN_NAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD`: usados somente se for necessário criar um administrador.
+| Variável | Finalidade |
+|---|---|
+| `PORT` | Porta do servidor Express (padrão: 3000). |
+| `NODE_ENV` | Ambiente de execução. |
+| `DATABASE_URL` | String de conexão do PostgreSQL. |
+| `DATABASE_SSL` | Habilita SSL na conexão com o banco. |
+| `SESSION_SECRET` | Chave privada usada para proteger as sessões. |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Dados utilizados na criação inicial de um administrador. |
 
-Não publique nem envie o arquivo `.env`. Ele contém credenciais privadas. O arquivo `.env.example` é apenas um modelo e não contém acesso real ao banco.
+O projeto utiliza o banco Supabase compartilhado pela equipe. A conexão deve ser obtida por um integrante autorizado ou pela pessoa responsável pela avaliação. Para executar o projeto com outro banco, é necessário que ele tenha o schema compatível; um banco PostgreSQL vazio não terá as tabelas automaticamente apenas com a configuração do `.env`.
 
-O projeto utiliza o banco Supabase compartilhado pela equipe. A pessoa avaliadora que já possui autorização pode utilizar sua connection string. Para uma avaliação isolada em PostgreSQL local, é necessário um backup SQL fornecido separadamente pela equipe; esse backup não está incluído neste repositório.
+**Importante:** não compartilhe o arquivo `.env`, senhas ou strings de conexão. O arquivo `.env.example` contém apenas valores ilustrativos.
 
-## Verificação e execução
+### 5. Verificar o banco de dados
 
-Confira se a estrutura do banco está compatível:
+Depois de configurar a conexão, execute:
 
 ```bash
 npm run db:check
 ```
 
-Se ainda não houver administrador cadastrado, configure as variáveis `ADMIN_*` no `.env` e execute:
+Esse comando verifica se as tabelas, colunas e relacionamentos esperados estão presentes. Ele não substitui nem cria o schema.
+
+Se for necessário criar o primeiro administrador e ainda não existir uma conta administrativa, configure as variáveis `ADMIN_*` no `.env` e execute:
 
 ```bash
 npm run admin:create
 ```
 
-Inicie o backend e o frontend em terminais separados:
+Não execute scripts de popular ou alterar dados no banco compartilhado sem combinar antes com a equipe.
 
-**Terminal 1 — Backend**
+### 6. Iniciar a aplicação
+
+Abra dois terminais na pasta principal do projeto.
+
+**Terminal 1 — Backend (Express):**
+
 ```bash
 npm run dev
 ```
 
-**Terminal 2 — Frontend**
+**Terminal 2 — Frontend (React/Vite):**
+
 ```bash
 npm run dev:react
 ```
 
-Acesse http://localhost:5173. O backend Express fica disponível em http://localhost:3000.
+A aplicação React ficará disponível em http://localhost:5173 e o servidor Express em http://localhost:3000.
 
-## Funcionalidades
+## Organização do projeto
 
-- Consulta pública, busca e filtros de empresas aprovadas.
-- Visualização e envio de avaliações para moderação.
-- Cadastro, edição, aprovação e exclusão de empresas.
-- Gerenciamento de representantes, categorias, perfis e avaliações.
-- Autenticação e controle de acesso para administradores e representantes.
-
-## Comandos
-
-| Comando | Finalidade |
+| Diretório/arquivo | Responsabilidade |
 |---|---|
-| `npm start` | Inicia o servidor Express |
-| `npm run dev` | Inicia o backend em desenvolvimento |
-| `npm run dev:react` | Inicia o frontend React |
-| `npm run build:react` | Gera a versão de produção do frontend |
-| `npm test` | Executa os testes automatizados |
-| `npm run db:check` | Verifica tabelas, colunas e relacionamentos |
-| `npm run admin:create` | Cria um administrador inicial |
+| `servidor.js` | Inicialização e configuração do servidor Express. |
+| `config/` | Configuração da conexão com o banco e do Sequelize CLI. |
+| `models/` | Models Sequelize que representam as tabelas e seus relacionamentos. |
+| `controllers/` | Lógica das operações e regras da aplicação. |
+| `routes/` | Definição dos endpoints e encaminhamento para os controllers. |
+| `middlewares/` | Verificações executadas durante as requisições, como autenticação e autorização. |
+| `views/` | Páginas renderizadas pelo servidor com Handlebars. |
+| `public/` | Arquivos estáticos, incluindo CSS. |
+| `react-app/` | Aplicação frontend desenvolvida com React e Vite. |
+| `migrations/` | Histórico de migrations do Sequelize. |
+| `scripts/` | Scripts auxiliares, como verificação do schema e criação do administrador. |
+| `docs/` | Documentação complementar do projeto. |
 
-## Documentação do banco
+### Acesso e permissões
 
-A descrição das oito tabelas, suas colunas, relacionamentos e arquivos do código está em [docs/ESTRUTURA-BANCO.md](docs/ESTRUTURA-BANCO.md).
+O sistema possui áreas com permissões distintas. As rotas administrativas são protegidas por verificações de autenticação e autorização; representantes acessam as operações relacionadas à própria empresa. A consulta pública de empresas aprovadas não exige login.
+
+## Comandos disponíveis
+
+| Comando | O que faz |
+|---|---|
+| `npm start` | Inicia o servidor Express. |
+| `npm run dev` | Inicia o backend em modo de desenvolvimento. |
+| `npm run dev:react` | Inicia o frontend React com Vite. |
+| `npm run build:react` | Gera a versão de produção do frontend. |
+| `npm test` | Executa os testes automatizados. |
+| `npm run db:check` | Verifica a estrutura do banco de dados. |
+| `npm run admin:create` | Cria um administrador inicial. |
+
+## Banco de dados
+
+O banco utiliza PostgreSQL e é acessado pelo Sequelize. Os models definem as entidades, enquanto as associações entre elas ficam centralizadas em `models/index.js`.
+
+A documentação das oito tabelas principais, suas colunas, chaves e relacionamentos está em **[docs/ESTRUTURA-BANCO.md](docs/ESTRUTURA-BANCO.md)**.
 
 ## Repositório
 
-[GitHub — Novacody](https://github.com/mathzsw/novacody-sistema-empresas-parceiras-ifpe)  
-Branch da atividade: `desenvolvimento-web`.
+[GitHub — Novacody](https://github.com/mathzsw/novacody-sistema-empresas-parceiras-ifpe)
+
+Branch utilizada na atividade: `desenvolvimento-web`.
