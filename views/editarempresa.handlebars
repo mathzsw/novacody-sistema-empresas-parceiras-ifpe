@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -10,7 +9,7 @@
 </head>
 <body>
   <main class="form-container">
-    <a href="/area-admin" class="voltar">← Voltar</a>
+    <a href="/area-admin/pendentes" class="voltar">← Voltar ao painel administrativo</a>
 
     <section class="form-box">
       <h1>Editar Empresa</h1>
@@ -21,84 +20,63 @@
 
     <section class="form-box">
       <form action="/empresa/editar/{{empresa.id}}" method="POST">
-
         <h2>Informações da empresa</h2>
-
         <label for="nome">Nome da empresa/projeto *</label>
         <input id="nome" type="text" name="nome" value="{{empresa.nome}}" required>
-
         <label for="cnpj">CNPJ</label>
         <input id="cnpj" type="text" name="cnpj" value="{{empresa.cnpj}}">
-
         <label for="email">E-mail institucional</label>
         <input id="email" type="email" name="email" value="{{empresa.email}}">
-
         <label for="telefone">Telefone</label>
         <input id="telefone" type="tel" name="telefone" value="{{empresa.telefone}}">
-
         <label for="contato">Pessoa do contato</label>
         <input id="contato" type="text" name="contato" value="{{empresa.contato}}">
-
         <label for="endereco">Endereço</label>
         <input id="endereco" type="text" name="endereco" value="{{empresa.endereco}}">
-
         <label for="tipo-parceria">Tipo de parceria</label>
         <input id="tipo-parceria" type="text" name="tipo_parceria" value="{{empresa.tipo_parceria}}">
-
         <label for="website">Website</label>
         <input id="website" type="url" name="website" value="{{empresa.website}}">
-
         <label for="vagas">Vagas disponíveis</label>
         <input id="vagas" type="number" min="0" name="quantidade_vagas" value="{{empresa.quantidade_vagas}}">
-
         <div class="checkbox-area">
           <input id="aceita-estagiario" type="checkbox" name="aceita_estagiario" {{#if empresa.aceita_estagiario}}checked{{/if}}>
           <label for="aceita-estagiario">Aceita estagiários</label>
         </div>
-
         <label for="observacoes">Observações</label>
         <textarea id="observacoes" name="observacoes">{{empresa.observacoes}}</textarea>
 
-        <h2>Representante da empresa</h2>
+        <h2>Categorias</h2>
+        <label for="categorias">Selecione uma ou mais categorias</label>
+        <select id="categorias" name="categorias" multiple size="5">
+          {{#each categorias}}
+            <option value="{{id}}" {{#if selecionada}}selected{{/if}}>{{nome}}</option>
+          {{else}}
+            <option disabled>Nenhuma categoria cadastrada</option>
+          {{/each}}
+        </select>
+        <p class="contador-admin">As categorias já vinculadas aparecem selecionadas. Para escolher várias, segure Ctrl (Windows) ou Command (Mac).</p>
 
+        <h2>Representante da empresa</h2>
         {{#if representante}}
           <p>Já existe uma conta vinculada. Deixe a senha em branco para manter a atual.</p>
           <p><strong>Representante vinculado:</strong> {{representante.nome}} ({{representante.email}})</p>
         {{else}}
           <p><strong>Nenhum representante vinculado à empresa #{{empresa.id}}.</strong> Preencha nome, e-mail e senha para criar o primeiro acesso.</p>
         {{/if}}
-
         <label for="representante-nome">Nome do representante</label>
-        <input
-          id="representante-nome"
-          name="representante_nome"
-          value="{{representante.nome}}"
-        >
-
+        <input id="representante-nome" name="representante_nome" value="{{representante.nome}}">
         <label for="representante-email">E-mail de acesso</label>
-        <input
-          id="representante-email"
-          type="email"
-          name="representante_email"
-          value="{{representante.email}}"
-        >
-
+        <input id="representante-email" type="email" name="representante_email" value="{{representante.email}}">
         <label for="representante-senha">
           Senha {{#unless representante}}(obrigatória para novo acesso){{else}}(opcional para alterar){{/unless}}
         </label>
-        <input
-          id="representante-senha"
-          type="password"
-          name="representante_senha"
-          minlength="8"
-          {{#unless representante}}required{{/unless}}
-        >
+        <input id="representante-senha" type="password" name="representante_senha" minlength="8" {{#unless representante}}required{{/unless}}>
 
         <div class="botoes-form">
-          <a href="/area-admin" class="btn-cancelar">Cancelar</a>
+          <a href="/area-admin/aprovadas" class="btn-cancelar">Cancelar</a>
           <button type="submit" class="btn-salvar">Salvar alterações</button>
         </div>
-
       </form>
     </section>
   </main>
