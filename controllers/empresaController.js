@@ -251,7 +251,7 @@ function lerIdsCategoria(valor) {
   const valores = Array.isArray(valor) ? valor : [valor];
   const ids = valores.map((item) => {
     const texto = String(item);
-    return /^\\d+$/.test(texto) ? Number(texto) : NaN;
+    return /^\d+$/.test(texto) ? Number(texto) : NaN;
   });
   if (ids.some((id) => !Number.isSafeInteger(id) || id <= 0)) return null;
   return [...new Set(ids)];
