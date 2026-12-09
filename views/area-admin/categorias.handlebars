@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Categorias | Painel Administrativo</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main class="admin-container">
+    <div class="topo-admin">
+      <div>
+        <h1>Painel Administrativo</h1>
+        <p class="admin-subtitulo">Bem-vindo(a), {{usuarioLogado.nome}}</p>
+      </div>
+      <form action="/logout" method="POST">
+        <button class="btn-cancelar" type="submit">Sair</button>
+      </form>
+    </div>
+
+    <hr class="linha-admin">
+
+    <div class="acoes-admin">
+      <a href="/cadastroempresaadmin" class="btn-admin-topo">Cadastrar Empresa</a>
+      <a href="/usuarios" class="btn-admin-topo">Administradores</a>
+      <a href="/representantes" class="btn-admin-topo">Representantes</a>
+      <a href="/avaliacoes" class="btn-admin-topo">Avaliações</a>
+      <a href="/area-admin/categorias" class="btn-admin-topo">Categorias</a>
+    </div>
+
+    <hr class="linha-admin">
+
+    <section class="admin-section">
+      <h2>Gerenciar Categorias</h2>
+      <p class="contador-admin">Cadastre e organize as categorias utilizadas no sistema.</p>
+
+      {{#if erro}}
+        <div class="uk-alert-danger uk-padding-small" role="alert">{{erro}}</div>
+      {{/if}}
+      {{#if mensagem}}
+        <div class="uk-alert-success uk-padding-small" role="status">{{mensagem}}</div>
+      {{/if}}
+
+      <form action="/area-admin/categorias" method="POST" class="form-box">
+        <h3>Adicionar categoria</h3>
+        <label for="nome-categoria">Nome da categoria</label>
+        <input id="nome-categoria" name="nome" type="text" maxlength="80" required placeholder="Ex.: Tecnologia">
+        <div class="botoes-form">
+          <button type="submit" class="btn-verde">Adicionar</button>
+        </div>
+      </form>
+
+      <h2 style="margin-top: 32px;">Categorias cadastradas</h2>
+      {{#each categorias}}
+        <article class="empresa-card-admin">
+          <form action="/area-admin/categorias/{{id}}/editar" method="POST">
+            <label for="categoria-{{id}}">Nome</label>
+            <input id="categoria-{{id}}" name="nome" type="text" maxlength="80" required value="{{nome}}" class="uk-input">
+            <div class="botoes-admin">
+              <button type="submit" class="btn-verde">Salvar alteração</button>
+            </div>
+          </form>
+          <div class="botoes-admin">
+            <form action="/area-admin/categorias/{{id}}/excluir" method="POST" onsubmit="return confirm('Deseja realmente excluir esta categoria?');">
+              <button type="submit" class="btn-vermelho">Excluir</button>
+            </form>
+          </div>
+        </article>
+      {{else}}
+        <p class="texto-vazio">Nenhuma categoria cadastrada.</p>
+      {{/each}}
+
+      <p><a href="/area-admin/pendentes" class="voltaradm">Voltar ao painel de empresas</a></p>
+    </section>
+  </main>
+</body>
+</html>
